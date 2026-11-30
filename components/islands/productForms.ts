@@ -93,7 +93,7 @@ export function bindProductForms(lang: string): () => void {
 
   const onSubmit = (e: Event) => {
     const form = e.target as HTMLFormElement;
-    if (!(form instanceof HTMLFormElement) || !/\/cart\/add/.test(form.getAttribute('action') || '') || !(form.closest('product-form') || form.id === 'addToCartForm')) return;
+    if (!(form instanceof HTMLFormElement) || !/\/cart\/add/.test(form.getAttribute('action') || '') || !(form.closest('product-form') || form.getAttribute('id') === 'addToCartForm')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     const sq = mainButton(form.closest('product-form') || form)?.dataset.dsSquare;
