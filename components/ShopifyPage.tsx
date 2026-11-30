@@ -11,6 +11,11 @@ import Islands from './Islands';
 // to the native handler installed by Islands, queueing calls made before hydration.
 const FETCH_BOOT = `(function(){if(window.__dsOrigFetch)return;var of=window.fetch.bind(window);window.__dsOrigFetch=of;window.fetch=function(i,o){try{var u=new URL(typeof i==='string'?i:(i&&i.url)?i.url:String(i),location.href);var p=u.pathname.replace(/^\\/es(?=\\/)/,'');if(u.origin===location.origin&&(/^\\/cart(\\.js|\\.json|\\/.+)$/.test(p)||(/^\\/products\\/[^/]+$/.test(p)&&u.searchParams.get('section_id'))||/^\\/products\\/[^/]+\\.js$/.test(p))){return new Promise(function(res,rej){(function w(){window.__dsHandle?window.__dsHandle(i,o).then(res,rej):setTimeout(w,25)})()})}}catch(e){}return of(i,o)}})();`;
 
+// The theme hides its full-screen preloader on window "load", i.e. after every image and video on the page has
+// downloaded (seconds on mobile). Same fade, but once the page is parsed and its first screen has had a moment to
+// paint (600 ms after DOMContentLoaded, never later than load).
+const PRELOADER_BOOT = `(function(){var p=document.querySelector('.preloader');if(!p)return;var h=function(){p.classList.add('load')};var t=function(){setTimeout(h,600)};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',t):t();window.addEventListener('load',h)})();`;
+
 export default function ShopifyPage({ page }: { page: PageContent }) {
   const bodyBoot = FETCH_BOOT + `document.documentElement.className=${JSON.stringify(page.htmlClass)};document.body.className=${JSON.stringify(page.bodyClass)};document.body.setAttribute('style',${JSON.stringify(page.bodyStyle)});`;
   return (
@@ -20,6 +25,7 @@ export default function ShopifyPage({ page }: { page: PageContent }) {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: j }} />
       ))}
       <div id="ds-page" style={{ display: 'contents' }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: page.html }} />
+      <script dangerouslySetInnerHTML={{ __html: PRELOADER_BOOT }} />
       <Islands lang={page.lang} path={page.path} />
     </>
   );

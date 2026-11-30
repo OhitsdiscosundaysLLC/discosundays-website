@@ -1,67 +1,82 @@
-# Square booking — service mapping
+# Square booking: service mapping
 
-Square Appointments is the booking system. Booking site:
+Square Appointments is the booking system. The booking site is
 https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services
 
-Every service on the Square site has its own booking URL: `…/services/<SERVICE_ID>`. The IDs below were read from
-the live booking site on **2026-11-29** (all 20 services, with names, prices, durations and descriptions). Nothing
-here is guessed: a website service is linked to a Square service only when the Square service is clearly the same
-offering (same name, word-for-word description, or same price-for-duration). Everything else is listed as unmapped.
+Each Square service has its own URL, `…/services/<SERVICE_ID>`. The IDs, names, prices, options and descriptions below were read
+from the live booking site on **2026-11-30**. It listed 26 services. A website service is linked to a Square service only when
+they are clearly the same offering.
 
-Code: [`lib/square.ts`](../lib/square.ts) (IDs and rules) and `components/islands/productForms.ts` (product pages).
+Code:
+- [`lib/square.ts`](../lib/square.ts) holds the IDs and rules.
+- `components/islands/productForms.ts` wires up the buttons on product pages and on Shop/related-product "quick add" cards.
 
 ## How the booking journey works
 
-1. Visitor opens a service (Shop, Services, Studio and Booking collections, product links in menus and pages).
-2. On the product page, the main button reads **Book now** instead of *Add to cart*, for services that exist in Square.
-3. Pressing it opens that exact service on Square (date and time selection, customer details, Square payment).
-4. If the chosen option has no Square equivalent, the button reads **Choose a session on Square** and a note explains
-   it; it opens the full Square list, never a different service.
-5. Merchandise (the hoodie) is unchanged: Add to cart → cart → Shopify checkout.
+1. The visitor opens a service from the Home, Services or Shop page, a menu or a collection.
+2. On the product page, the main button reads **Book now** instead of *Add to cart*.
+3. Pressing it opens that exact Square service, where the visitor picks the date and time, gives their details and pays.
+4. Some Square services carry several options (for example "Full Production Session" with 1–5 hours). For these, the page
+   shows "On Square, choose the "3 Hours" option." with the option label exactly as it appears on Square. Square does not
+   let a link preselect an option.
+5. If the chosen length has no Square equivalent, the button reads **Choose a session on Square** and a note explains why.
+   The button opens the full Square list, never a different service.
+6. The "quick add" buttons on the Shop page and in "You may also like" read **Book now** for services and open Square.
+7. Merchandise (the hoodie) and Post Production (not on Square) keep Add to cart → cart → Shopify checkout.
 
-## Mapping
+## Mapping (all verified on 2026-11-30)
 
-| Website service (URL) | Option(s) | Square service | Square ID | Square price | Why it matches |
-|---|---|---|---|---|---|
-| Recording Session (`/products/recording-session`) | 1 Hour | 1 Hour Session | `KFW5FLXFO6VHQ2WIMFYS6CAO` | $60.00 · 1 hr | Studio session, identical price for the same length |
-| | 2 Hours | 2 Hour Session | `QR6IEWLFU7ZVMZ4G5M37DLLK` | $120.00 · 2 hr | same |
-| | 3 Hours | 3 Hour Session | `UKPJOFT65WRBJT62MRY7WQPA` | $180.00 · 3 hr | same |
-| | 4–9 Hours | — (no Square service) | — | — | Note + full list |
-| Mixing Session (`/products/mixing-session`) | all (per song) | Mixing Session | `QATG23RRM6KKKTSAEK7KUVNJ` | $75.00 · 1 hr | Same name and $75 rate |
-| Mastering Session (`/products/mastering`) | all | Mastering | `2IMWD3HQTHV7GK3W57FHRQLF` | $50.00 · 2 hr | Word-for-word description. **Price differs** for longer options (see blockers) |
-| Performance Videos (`/products/performance-videos`) | 2 Hour | Live Performance Session @ LittyProdStudio | `4KETI3UTKIT76B7Q33UFEKCB` | Price varies · 1 hr | Word-for-word description |
-| Podcasting/Voice-Over (`/products/book-podcasting-voice-over-session`) | all | Video Podcasting **or** Voice-Over Session (visitor chooses) | `CJQQUF36A5UV7VQEETQQHQD5` / `SUR2HYKMANGRNQ2EMZMHXRUH` | $100.00 · 1 hr / $60.00 · 1 hr | Square splits the website's combined service in two |
-| Services page: "DISCO SUNDAYS UNLIMITED STUDIO MEMBERSHIP PLAN" | — | Disco Sundays Unlimited membership | `VHW4XWH3IKLBXRJUNNBC37MQ` | $200.00 · 4 hr | Same name (was pointing at the general list) |
-| Services page: "Premium Membership Package" | — | Creator Membership / Personal Audio Engineer Plan | `5BUHF6IGSFB5TAN6X7AERV7J` | $250.00 · 4 hr | Link unchanged from the original site |
-| Services page: "Book Your Appointment with Square" | — | full services list | — | — | Generic button, kept generic on purpose |
-| Home: "MEMBERSHIP" | — | Square checkout link (payment, not a booking) | — | — | Unchanged |
+| Website service | Website option | Square service | Square option | Square ID |
+|---|---|---|---|---|
+| Recording Session | 1 Hour | 1 Hour Session ($60) | — | `KFW5FLXFO6VHQ2WIMFYS6CAO` |
+| | 2 Hours | 2 Hour Session ($120) | — | `QR6IEWLFU7ZVMZ4G5M37DLLK` |
+| | 3 Hours | 3 Hour Session ($180) | — | `UKPJOFT65WRBJT62MRY7WQPA` |
+| | 4 / 5 / 6 / 7 Hours | Recording Session | "4 Hours" … "7 Hours" (same prices) | `HOZV5QSEKW3OY5XHRL4HFYCD` |
+| | 8 / 9 / 10 Hours | — | not linked (see differences) | — |
+| Mixing Session | all | Mixing Session ($75) | — | `QATG23RRM6KKKTSAEK7KUVNJ` |
+| Mastering Session | all | Mastering ($50 · 2 hr) | — | `2IMWD3HQTHV7GK3W57FHRQLF` |
+| Performance Videos | 2 Hour | Live Performance Session @ LittyProdStudio | — | `4KETI3UTKIT76B7Q33UFEKCB` |
+| Book Podcasting/Voice-Over Session | all | Video Podcasting **or** Voice-Over Session (visitor chooses) | — | `CJQQUF36A5UV7VQEETQQHQD5` / `SUR2HYKMANGRNQ2EMZMHXRUH` |
+| Full Production Session | 1 Hour | Full Production Session | "Regular" | `G7RACDY3ZCZJVUV3NVY2IUVR` |
+| | 2 / 3 / 4 / 5 Hours | Full Production Session | "2Hour" / "3 Hours" / "4 Hours" / "5 Hours" | `G7RACDY3ZCZJVUV3NVY2IUVR` |
+| | 6 Hours | — | no 6-hour option on Square | — |
+| 1 Hour Full Production Session | — | Full Production Session | "Regular" | `G7RACDY3ZCZJVUV3NVY2IUVR` |
+| Book Engineering Session | 1–8 Hours | Engineering Session | "1 Hour" … "8 Hours" | `OAUOZQSYEJ3WYMAZZ76VBI5G` |
+| Custom Beat Making Service | — | Custom Beat Making Service ($150) | — | `VBPMKUXNZJZY4KZENS2PCDKR` |
+| Rehearsal Space | 1–8 Hours | Rehearsal Space \| Space Rental | "1 Hour" … "8 Hour" | `ZQEFZXQ6FZZL67BMLGZDNS7W` |
+| Consultation Session | 30 Minutes | Consultation Session ($50 · 30 min) | — | `PE3WIZC2VCZQD26L3AF7VOGN` |
+| | 1 Hour | — | no 1-hour consultation on Square | — |
+| Post Production & Sound Design | all | **none on Square**; keeps the Shopify cart | — | — |
+| Services page: "Disco Sundays Unlimited Studio Membership Plan" | — | Disco Sundays Unlimited membership | — | `VHW4XWH3IKLBXRJUNNBC37MQ` |
+| Services page: "Premium Membership Package" | — | Creator Membership / Personal Audio Engineer Plan ($250) | — | `5BUHF6IGSFB5TAN6X7AERV7J` |
+| Services page: "Book Your Appointment with Square" | — | full services list (generic on purpose) | — | — |
+| Home: "Membership" | — | Square checkout link (a payment, not a booking; unchanged) | — | — |
 
-All rows (EN and ES pages) are covered by `scripts/functional-test.mjs`, which clicks the real button and checks that
-Square opens with that service's name on screen.
+Every mapping has been checked on the real Square page. The services page also has a link-level check.
+`scripts/functional-test.mjs` clicks the real button for each path (EN and ES) and checks two things: that Square opens with
+that service's name on screen, and, for services with options, that the option label exists on that Square page.
 
-## Website services with no Square service (unresolved — need the owner)
+## Differences between the website and Square (need your decision; nothing was changed)
 
-These keep their current Shopify purchase flow until a matching service is created in Square; they are **not**
-linked to any other service:
+Square is the booking source of truth: the customer pays the Square price. Website prices were **not** changed.
 
-| Website service | Price on website | Closest Square service (not used) |
+| Service | Website | Square |
 |---|---|---|
-| Full Production Session (`/products/full-production-session`) | $75/hr | none |
-| 1 Hour Full Production Session (`/products/1-hour-full-production-session`) | $75 | none |
-| Book Engineering Session (`/products/book-engineering-session`) | from $50/hr | none (Square's "1 Hour Session" is the studio/recording session) |
-| Custom Beat Making Service (`/products/custom-beat-making-service`) | $150 | none |
-| Post Production & Sound Design (`/products/post-production`) | $150/hr | none |
-| Rehearsal Space (`/products/rehearsal-space`) | $50/hr | none |
-| Consultation Session (`/products/consultation-session`) | $50 / $100 | "Disco Sundays Crash Test" ($75, artist evaluation) — a different offering, so not linked |
-| Recording Session 4–9 hours | $60/hr | Square only has 1–3 hour sessions |
+| Full Production Session | $75/hr, 1–6 hours | $85/hr ("Regular" $85 … 5 Hours $425); no 6-hour option |
+| 1 Hour Full Production Session | $75 | $85 ("Regular") |
+| Engineering Session | $50, $90, $135, $180, $225, $270, $315, $360 (1–8 h) | $50, $100, $150, $200, $250, $300, $350, $400 |
+| Mastering | $50 (30 min), $100 (1 h), $150 (1.5 h), $200 (2 h), $250 (3 h) | one service, $50 · 2 hr |
+| Podcasting / Voice-Over | $75/hr for both | Video Podcasting $100 · 1 hr; Voice-Over $60 · 1 hr |
+| Recording Session 8 Hours | $480 | "8 Hours" option priced **$0.00**, so not linked until it is fixed |
+| Recording Session 9–10 Hours | $540 / $600 | no option |
+| Rehearsal Space 2 Hours | $100 | price matches, but the Square option's duration is set to **30 min** |
+| Consultation 1 Hour | $100 | no option (Square has 30 min only) |
+| Post Production & Sound Design | $150/hr | no Square service |
+| Creator Membership | — | listed **twice**: `5BUHF6IGSFB5TAN6X7AERV7J` ($250 · 4 hr, linked from the website) and `VN6NGGAFA67BIQRLN2ZEJNHP` ("200" · 4 hr) |
 
-To connect one: create the service in Square (Appointments → Services, "Bookable online"), then add its ID to
-`BOOKING_RULES` in `lib/square.ts`.
+Square services the website does not sell are still reachable through the general "Book Your Appointment" list:
+- Disco Sundays Crash Test;
+- Live Session Performances (members);
+- the free Membership Sessions.
 
-## Differences to reconcile in Square
-
-- **Mastering:** website prices by length ($50 for 30 min up to $250 for 3 hr); Square has one Mastering service at $50.
-- **Podcasting/Voice-Over:** website $75/hr; Square Video Podcasting $100/hr, Voice-Over $60/hr.
-- **Creator Membership** exists twice in Square (`5BUHF6IGSFB5TAN6X7AERV7J` at $250 and `VN6NGGAFA67BIQRLN2ZEJNHP` at "200").
-- Square also lists services the website doesn't sell (Crash Test, membership/course sessions for members). They stay
-  reachable through the general "Book Your Appointment" list.
+Any of the rows above becomes a one-line change in `BOOKING_RULES` once it is fixed in Square.
