@@ -61,8 +61,10 @@ function shopifyPathFor(slug: string[] | undefined, lang: Lang): string {
 // - the "Text Us" booking contact links to a relative URL "833-559-7876" instead of the number
 // - pagination "page 1" links and the cart's Shopify sign-in link point at URLs that only exist on Shopify
 function fixThemeDefects(html: string): string {
+  // search-form.js goes once, before the first script that extends SearchForm (main-search.js or predictive-search.js).
+  const first = html.search(/<script src="\/theme\/(main-search|predictive-search)\.js"/);
+  if (first >= 0 && !html.includes('/theme/search-form.js')) html = html.slice(0, first) + '<script src="/theme/search-form.js" defer="defer"></script>' + html.slice(first);
   return html
-    .replace(/<script src="\/theme\/predictive-search\.js"/g, '<script src="/theme/search-form.js" defer="defer"></script><script src="/theme/predictive-search.js"')
     .replace(/href="833-559-7876"/g, 'href="sms:+18335597876"')
     .replace(/href="\/customer_authentication\/redirect[^"]*"/g, 'href="/account/login"')
     .replace(/href="((?:\/es)?\/blogs\/news)\?page=1"/g, 'href="$1"');
