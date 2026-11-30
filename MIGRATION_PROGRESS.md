@@ -21,7 +21,8 @@ _Last updated: 2026-11-30 (evening)_
 | 16 | Resend email for all forms (contact, review, EPK, remote mixing), with server-side key only | Code done and tested for validation, spam protection and error handling, and the input is kept on failure. **A real send has not been done yet:** the key is Production-only and an automated send was blocked by a permission check. The owner sends one test from the production site. |
 | 17 | Performance: GIF→video, WebP/AVIF images, lazy loading, self-hosted jQuery/fonts, CLS fixes | Done. Lighthouse results in docs/TEST-REPORT.md |
 | 18 | Completion audit (pages × features, EN/ES) | Done: docs/COMPLETION_AUDIT.md; full-site audit of 102 routes × 3 widths (scripts/site-audit.mjs, results in TEST-REPORT.md) |
-| 19 | Domain switch to discosundays.com | **Waiting for your explicit approval** (docs/DOMAIN-MIGRATION.md) |
+| 19 | Square booking everywhere, in a new tab | Done (2026-11-30). The pieces:<br>- every service button and Square link opens its Square service in a new tab, and the website tab stays open;<br>- Post Production is connected (second booking site);<br>- Shop cards and the "Choose options" pop-up book on Square;<br>- service pages drop quantity, instalments and shipping text;<br>- no service can enter the Shopify cart;<br>- merchandise keeps Shopify. |
+| 20 | Domain switch to discosundays.com | **Waiting for your explicit approval** (docs/DOMAIN-MIGRATION.md). Until then discosundays.com still serves Shopify and does not show these changes |
 
 ## Exact next action
 
