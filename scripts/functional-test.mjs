@@ -145,6 +145,8 @@ const sqCases = [
   ['/es/products/post-production', null, PP, 'Post Production & Sound Design'],
   ['/es/products/book-podcasting-voice-over-session', 'choice:1', SQ + 'SUR2HYKMANGRNQ2EMZMHXRUH', 'Voice-Over Session'],
 ];
+// Heavy pages (video, galleries) can be slow to fire "load" on a cold deployment: fall back to DOM ready.
+const go = async (pg, url) => { try { await pg.goto(url, { waitUntil: 'load', timeout: 45000 }); } catch { await pg.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {}); await pg.waitForTimeout(3000); } };
 const pickVariant = async (pg, v) => pg.evaluate((v) => {
   const n = v.split(' ')[0];
   const r = [...document.querySelectorAll('variant-radios input[type=radio]')].find((i) => !i.closest('quick-add-modal,.card-wrapper,.card') && (i.value === v || i.value.split(' ')[0] === n));
@@ -179,10 +181,10 @@ const devicesToTest = [['desktop', ctx], ['mobile', await b.newContext({ viewpor
 for (const [dev, dctx] of devicesToTest) {
   const pg = await dctx.newPage();
   if (SHARE && dev !== 'desktop') await pg.goto(`${BASE}/?_vercel_share=${SHARE}`, { waitUntil: 'load' });
-  const cartBefore = await (async () => { await pg.goto(BASE + '/cart', { waitUntil: 'load' }); return cartCount(pg); })();
+  const cartBefore = await (async () => { await go(pg, BASE + '/cart'); return cartCount(pg); })();
   for (const [path, variant, url, name, option] of sqCases) {
     if (dev === 'mobile' && path.startsWith('/es/')) continue; // ES runs on desktop; EN on both
-    await pg.goto(BASE + path, { waitUntil: 'load' });
+    await go(pg, BASE + path);
     await pg.waitForTimeout(1500);
     const choice = variant && variant.startsWith('choice:') ? Number(variant.slice(7)) : null;
     if (variant && choice == null) { await pickVariant(pg, variant); await pg.waitForTimeout(1800); }
@@ -211,14 +213,14 @@ for (const [dev, dctx] of devicesToTest) {
     ok(`Square ${dev}: ${path}${variant ? ' [' + variant + ']' : ''} → ${name}${option ? ' ("' + option + '")' : ''}`, !!sq && opened === url && stayed && pageOk && journey.ok,
       `${info.label} → new tab ${opened.replace(/^https:\/\/book\.squareup\.com\/appointments\//, '')}; website tab kept: ${stayed}; ${journey.why}${pageOk ? '' : ' | page: ' + JSON.stringify(info)}`);
   }
-  ok(`Square ${dev}: no service booking added anything to the Shopify cart`, (await (async () => { await pg.goto(BASE + '/cart', { waitUntil: 'load' }); return cartCount(pg); })()) === cartBefore, 'cart items before/after: ' + cartBefore);
+  ok(`Square ${dev}: no service booking added anything to the Shopify cart`, (await (async () => { await go(pg, BASE + '/cart'); return cartCount(pg); })()) === cartBefore, 'cart items before/after: ' + cartBefore);
   await pg.close();
 }
 
 const sqPage = await ctx.newPage();
 // Shop page: single-option service cards ("Book now") and the "Choose options" pop-up, EN and ES
 for (const lang of ['', '/es']) {
-  await sqPage.goto(BASE + lang + '/pages/shop', { waitUntil: 'load' });
+  await go(sqPage, BASE + lang + '/pages/shop');
   await sqPage.waitForTimeout(2500);
   const qa = await sqPage.evaluate(() => [...document.querySelectorAll('.quick-add button[name="add"][type="submit"]')].map((b) => (b.querySelector('span')?.textContent || b.textContent || '').trim() + ' => ' + (b.dataset.dsSquare || '').split('/services/')[1]));
   const okQa = qa.length >= 2 && qa.every((x) => /book now|reservar/i.test(x)) && qa.some((x) => x.endsWith('VBPMKUXNZJZY4KZENS2PCDKR')) && qa.some((x) => x.endsWith('4KETI3UTKIT76B7Q33UFEKCB'));
@@ -228,13 +230,13 @@ for (const lang of ['', '/es']) {
   if (t1) await t1.close();
   // Cards on the custom "buy now" template: the theme's pop-up cannot load them, so "Choose options" opens the product page
   for (const [title, handle] of [['Full Production Session', 'full-production-session'], ['Book Podcasting', 'book-podcasting-voice-over-session'], ['Consultation Session', 'consultation-session'], ['Post Production', 'post-production']]) {
-    await sqPage.goto(BASE + lang + '/pages/shop', { waitUntil: 'load' });
+    await go(sqPage, BASE + lang + '/pages/shop');
     await sqPage.waitForTimeout(1500);
     await Promise.all([sqPage.waitForURL(new RegExp('/products/' + handle + '$'), { timeout: 15000 }).catch(() => {}), sqPage.evaluate((title) => [...document.querySelectorAll('modal-opener')].find((m) => (m.closest('.card-wrapper')?.querySelector('.card__heading')?.textContent || '').trim().startsWith(title))?.querySelector('button')?.click(), title)]);
     ok(`Shop${lang}: "Choose options" on ${title} opens its page (where it books on Square)`, sqPage.url().endsWith(lang + '/products/' + handle), sqPage.url());
   }
   for (const [title, variant, url, option] of [['Recording Session', '2 Hours', SQ + 'QR6IEWLFU7ZVMZ4G5M37DLLK'], ['Book Engineering Session', '4 Hours', SQ + 'OAUOZQSYEJ3WYMAZZ76VBI5G', '4 Hour'], ['Rehearsal Space', '3 Hours', SQ + 'ZQEFZXQ6FZZL67BMLGZDNS7W', '3 Hours'], ['Mixing Session', null, SQ + 'QATG23RRM6KKKTSAEK7KUVNJ'], ['Mastering Session', null, SQ + '2IMWD3HQTHV7GK3W57FHRQLF']]) {
-    await sqPage.goto(BASE + lang + '/pages/shop', { waitUntil: 'load' });
+    await go(sqPage, BASE + lang + '/pages/shop');
     await sqPage.waitForTimeout(2000);
     const opened = await sqPage.evaluate((title) => { const mo = [...document.querySelectorAll('modal-opener')].find((m) => (m.closest('.card-wrapper')?.querySelector('.card__heading')?.textContent || '').trim().startsWith(title)); mo?.querySelector('button')?.click(); return !!mo; }, title);
     await sqPage.waitForTimeout(3500);
@@ -249,11 +251,11 @@ for (const lang of ['', '/es']) {
 }
 // Square links already in the page content (Services page memberships, booking list, Home membership) open in a new tab
 for (const lang of ['', '/es']) {
-  await sqPage.goto(BASE + lang + '/pages/services', { waitUntil: 'load' });
+  await go(sqPage, BASE + lang + '/pages/services');
   const links = await sqPage.evaluate(() => [...document.querySelectorAll('a[href*="squareup.com"], a[href*="square.site"]')].map((a) => ({ t: a.textContent.replace(/\s+/g, ' ').trim().slice(0, 40), h: a.getAttribute('href'), target: a.target, rel: a.rel })));
   ok(`Square${lang}: Services page links open in a new tab with rel="noopener noreferrer"`, links.length >= 3 && links.every((l) => l.target === '_blank' && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), links.map((l) => l.t + ' ' + l.target).join(' | '));
   ok(`Square${lang}: Unlimited membership link opens the Unlimited membership service`, links.some((l) => /UNLIMITED/i.test(l.t) && l.h.endsWith('/VHW4XWH3IKLBXRJUNNBC37MQ')), links.map((l) => l.t + ' => ' + (l.h.split('/services')[1] || l.h.slice(0, 40))).join(' | '));
-  await sqPage.goto(BASE + (lang || '/'), { waitUntil: 'load' });
+  await go(sqPage, BASE + (lang || '/'));
   const memb = await sqPage.evaluate(() => [...document.querySelectorAll('a[href*="checkout.square.site"]')].map((a) => a.target + ' ' + a.rel));
   ok(`Square${lang}: Home "Membership" (Square checkout link) opens in a new tab`, memb.length >= 1 && memb.every((x) => /^_blank noopener noreferrer/.test(x)), memb.join(' | '));
 }
