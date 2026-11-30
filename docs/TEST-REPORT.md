@@ -100,3 +100,52 @@ node scripts/section-compare.mjs http://localhost:3000 /products/recording-sessi
 | Services | 63 → 63 | 91 → 91 | |
 
 Mobile scores are limited by the theme's own render-blocking CSS and the large photo galleries that remain (FCP about 2.6–3.2 s on simulated slow 4G).
+
+## 2026-11-30 (later): all seven new Square services, full-site audit
+
+### Functional checks: 61/61 (local production build of `3d19bf7`)
+
+The 13 new checks cover:
+- Square booking for Recording Session 5 h (Square "Recording Session", option "5 Hours");
+- Full Production 1 h and 3 h, and 1-Hour Full Production;
+- Engineering 4 h (EN) and 2 h (ES);
+- Custom Beat Making;
+- Rehearsal Space 2 h (EN) and 1 h (ES);
+- Consultation 30 min;
+- the Shop page quick-add buttons (EN and ES);
+- the hoodie cart line and its Shopify checkout permalink.
+
+The cart flow now runs on Post Production, the one service that isn't on Square.
+
+For services with options, each check confirms two things:
+- the page names the option to pick;
+- that option exists on the Square page that opened.
+
+### Site audit: `scripts/site-audit.mjs`
+
+All 102 routes (85 sitemap URLs + pagination, policies, cart and search, EN and ES) were checked at desktop (1440), tablet (820) and mobile (390).
+- **Status:** every route answers 200 except `/404-test-page`, which is a 404 on the live site as well.
+- **Layout:** no horizontal overflow at any width.
+- **Links:** 161 internal link targets checked. The broken ones were also broken on the live site and are now fixed:
+  - `?page=1` blog links;
+  - the cart's Shopify sign-in link;
+  - the "Text Us" booking contact, which linked to a relative URL "833-559-7876".
+- **Console:** every page logged "SearchForm is not defined", also on the live site, because the theme never loaded `search-form.js`. Fixed.
+- **Missing assets (same on the live site, not visible):** `img/paralax-3.png`, `img/paralax-4.png` and `pages/img/banner-bg-1.jpg` are referenced by the theme's decorative parallax layers and 404 on discosundays.com too.
+- **Broken images:** none besides Metricool's tracking pixel.
+- **SEO:**
+  - every page has a title, a canonical URL and `hreflang` (x-default/en/es);
+  - pages that have no meta description on Shopify (collections, blog list, some posts, cart) still have none;
+  - `sitemap.xml` lists 94 URLs;
+  - `robots.txt` answers 200 and blocks indexing until launch.
+
+### Lighthouse (performance score, local production build of `3d19bf7`)
+
+| Page | Mobile | Desktop | Mobile LCP | CLS (mobile) |
+|---|---|---|---|---|
+| Home | 65 | 95 | 7.9 s | 0.006 |
+| Team | 58 | 88 | 10.3 s | 0.007 |
+| Projects | 56–64 | 96 | 6.3 s | 0.27 in one run, 0.0004 in the next |
+| Recording Session | 60 | 95 | 8.5 s | 0.009 |
+
+Lighthouse's render-blocking audit names the main remaining mobile cost: the theme's jQuery, jQuery UI, Slick and Bootstrap load synchronously in `<head>` (about 1–1.4 s each on simulated slow 4G). The theme's inline scripts call `$()` while the page parses, so these can't be deferred without rewriting the theme's scripts.

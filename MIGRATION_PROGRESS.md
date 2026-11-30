@@ -2,12 +2,12 @@
 
 Resumable log for the discosundays.com → Next.js/Vercel migration. Update after every milestone.
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-11-30 (evening)_
 
 ## Current state
 
 - **Branches:** all work is on `improvements` and is fast-forwarded into `main` once it is verified on a Vercel preview.
-- **Last verified:** preview `dpl_BMYccTfQvxiXsJmqeAzUUkXJBE5Q` (`9ca171f`) and production `dpl_5MQ98AW5FGGzXTbDVJ5jZ5zEwu3A` (`main` `6a6f336`). All 48 functional checks passed on both deployed URLs.
+- **Last verified:** preview `dpl_BMYccTfQvxiXsJmqeAzUUkXJBE5Q` (`9ca171f`) and production `dpl_5MQ98AW5FGGzXTbDVJ5jZ5zEwu3A` (`main` `6a6f336`). All 48 functional checks passed on both deployed URLs. Latest: `main` = `3d19bf7`, 61/61 checks on the local production build.
 - **Repository:** `OhitsdiscosundaysLLC/discosundays-website`, linked to the Vercel project `disco-sundays-website`.
 - **Live site:** untouched. discosundays.com still serves Shopify, and no domain is attached to the Vercel project.
 
@@ -16,11 +16,11 @@ _Last updated: 2026-11-30_
 | # | Milestone | State |
 |---|---|---|
 | 1–13 | Audit, asset capture, rebuild of all EN/ES URLs, native cart/search/reviews, GitHub + Vercel | Done (2026-11-25), see git history |
-| 14 | Square booking: every bookable service linked to its exact Square service | Done. Mapping in docs/SQUARE_BOOKING.md; 7 services have no Square counterpart (listed there) |
+| 14 | Square booking: every bookable service linked to its exact Square service | Done (re-verified 2026-11-30 with the 6 services you added). Only Post Production has no Square service. Mapping and price differences in docs/SQUARE_BOOKING.md |
 | 15 | Elfsight removed: team gallery, YouTube feed, EPK form, remote-mixing form rebuilt natively (EN+ES); disabled home widget removed | Done, tested |
 | 16 | Resend email for all forms (contact, review, EPK, remote mixing), with server-side key only | Code done and tested for validation, spam protection and error handling, and the input is kept on failure. **A real send has not been done yet:** the key is Production-only and an automated send was blocked by a permission check. The owner sends one test from the production site. |
 | 17 | Performance: GIF→video, WebP/AVIF images, lazy loading, self-hosted jQuery/fonts, CLS fixes | Done. Lighthouse results in docs/TEST-REPORT.md |
-| 18 | Completion audit (pages × features, EN/ES) | Done: docs/COMPLETION_AUDIT.md |
+| 18 | Completion audit (pages × features, EN/ES) | Done: docs/COMPLETION_AUDIT.md; full-site audit of 102 routes × 3 widths (scripts/site-audit.mjs, results in TEST-REPORT.md) |
 | 19 | Domain switch to discosundays.com | **Waiting for your explicit approval** (docs/DOMAIN-MIGRATION.md) |
 
 ## Exact next action
