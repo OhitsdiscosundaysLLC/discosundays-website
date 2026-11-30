@@ -103,7 +103,7 @@ export function bindProductForms(lang: string): () => void {
     if (!id) return;
     const props: Record<string, string> = {};
     fd.forEach((v, k) => { const mm = k.match(/^properties\[(.+)\]$/); if (mm && typeof v === 'string' && v) props[mm[1]] = v; });
-    const qtyInput = document.querySelector<HTMLInputElement>('quantity-input input[name="quantity"], input[name="quantity"][form="' + form.id + '"]');
+    const qtyInput = document.querySelector<HTMLInputElement>('quantity-input input[name="quantity"], input[name="quantity"][form="' + (form.getAttribute('id') || '') + '"]');
     addLine(id, Math.max(1, Number(fd.get('quantity') || qtyInput?.value || 1)), props);
     location.href = prefix + '/cart';
   };
