@@ -56,8 +56,8 @@ ok('Judge.me reviews visible on product', reviewsShown > 200, reviewsShown + 'px
 await page.evaluate(async () => { document.querySelector('product-recommendations')?.scrollIntoView(); await new Promise((r) => setTimeout(r, 2500)); });
 const related = await page.evaluate(() => document.querySelectorAll('product-recommendations .grid__item, product-recommendations li').length);
 ok('related products load', related > 0, related + ' items');
-// Cart flow on a service that is not in Square (Rehearsal Space keeps the Shopify cart; Recording Session books on Square)
-await page.goto(BASE + '/products/rehearsal-space', { waitUntil: 'load' });
+// Cart flow on the one service that is not in Square (Post Production keeps the Shopify cart)
+await page.goto(BASE + '/products/post-production', { waitUntil: 'load' });
 await page.waitForTimeout(2000);
 await page.evaluate(() => { const r = document.querySelectorAll('variant-radios input[type=radio]')[1]; if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } });
 await page.waitForTimeout(2000);
@@ -65,7 +65,7 @@ await page.evaluate(() => { const f = document.querySelector('product-form form'
 await page.waitForTimeout(3500);
 ok('add to cart navigates to /cart', /\/cart$/.test(new URL(page.url()).pathname), page.url());
 const cartTxt = await page.evaluate(() => document.querySelector('#ds-cart')?.innerText || '');
-ok('cart shows the added item', /Rehearsal Space/.test(cartTxt) && /\$100\.00/.test(cartTxt), cartTxt.replace(/\s+/g, ' ').slice(0, 120));
+ok('cart shows the added item', /Post Production/.test(cartTxt) && /\$300\.00/.test(cartTxt), cartTxt.replace(/\s+/g, ' ').slice(0, 120));
 const cartJson = await page.evaluate(async () => (await fetch('/cart.js')).json());
 ok('/cart.js reflects cart', cartJson.item_count === 1, 'items ' + cartJson.item_count);
 await page.route('**/disco-sundays.myshopify.com/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
@@ -124,22 +124,34 @@ const sqCases = [
   ['/products/mixing-session', null, 'QATG23RRM6KKKTSAEK7KUVNJ', 'Mixing Session'],
   ['/products/mastering', null, '2IMWD3HQTHV7GK3W57FHRQLF', 'Mastering'],
   ['/products/performance-videos', null, '4KETI3UTKIT76B7Q33UFEKCB', 'Live Performance Session'],
+  ['/products/recording-session', '5 Hours', 'HOZV5QSEKW3OY5XHRL4HFYCD', 'Recording Session', '5 Hours'],
+  ['/products/full-production-session', '1 Hour', 'G7RACDY3ZCZJVUV3NVY2IUVR', 'Full Production Session', 'Regular'],
+  ['/products/full-production-session', '3 Hours', 'G7RACDY3ZCZJVUV3NVY2IUVR', 'Full Production Session', '3 Hours'],
+  ['/products/1-hour-full-production-session', null, 'G7RACDY3ZCZJVUV3NVY2IUVR', 'Full Production Session', 'Regular'],
+  ['/products/book-engineering-session', '4 Hours', 'OAUOZQSYEJ3WYMAZZ76VBI5G', 'Engineering Session', '4 Hour'],
+  ['/products/custom-beat-making-service', null, 'VBPMKUXNZJZY4KZENS2PCDKR', 'Custom Beat Making Service'],
+  ['/products/rehearsal-space', '2 Hours', 'ZQEFZXQ6FZZL67BMLGZDNS7W', 'Rehearsal Space', '2 Hours'],
+  ['/products/consultation-session', '30 Minutes', 'PE3WIZC2VCZQD26L3AF7VOGN', 'Consultation Session'],
   ['/es/products/recording-session', '2 Hours', 'QR6IEWLFU7ZVMZ4G5M37DLLK', '2 Hour Session'],
+  ['/es/products/book-engineering-session', '2 Hours', 'OAUOZQSYEJ3WYMAZZ76VBI5G', 'Engineering Session', '2 Hours'],
+  ['/es/products/rehearsal-space', '1 Hour', 'ZQEFZXQ6FZZL67BMLGZDNS7W', 'Rehearsal Space', '1 Hour'],
 ];
 const sqPage = await ctx.newPage();
-for (const [path, variant, id, name] of sqCases) {
+for (const [path, variant, id, name, option] of sqCases) {
   await sqPage.goto(BASE + path, { waitUntil: 'load' });
   await sqPage.waitForTimeout(1500);
   if (variant) {
-    await sqPage.evaluate((v) => { const r = [...document.querySelectorAll('variant-radios input[type=radio]')].find((i) => i.value === v || i.value.startsWith(v.split(' ')[0] + ' ')); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } }, variant);
+    await sqPage.evaluate((v) => { const n = v.split(' ')[0]; const r = [...document.querySelectorAll('variant-radios input[type=radio], variant-selects input[type=radio]')].find((i) => i.value === v || i.value.split(' ')[0] === n); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } else { const sel = document.querySelector('variant-selects select, product-info select'); const o = sel && [...sel.options].find((x) => x.value === v || x.value.split(' ')[0] === n); if (o) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); } } }, variant);
     await sqPage.waitForTimeout(1800);
   }
-  const label = await sqPage.evaluate(() => document.querySelector('product-form button[name="add"]')?.textContent?.trim());
-  await Promise.all([sqPage.waitForURL(/book\.squareup\.com/, { timeout: 30000 }).catch(() => {}), sqPage.evaluate(() => document.querySelector('product-form button[name="add"]')?.click())]);
+  const label = await sqPage.evaluate(() => document.querySelector('product-form button[name="add"], #add-to-cart')?.textContent?.trim());
+  const hint = await sqPage.evaluate(() => document.querySelector('.ds-square-note[data-kind="option"]')?.textContent || '');
+  await Promise.all([sqPage.waitForURL(/book\.squareup\.com/, { timeout: 30000 }).catch(() => {}), sqPage.evaluate(() => document.querySelector('product-form button[name="add"], #add-to-cart')?.click())]);
   const url = sqPage.url();
   let shown = '';
   if (url.includes(id)) { await sqPage.waitForTimeout(6000); shown = await sqPage.evaluate(() => document.body.innerText.slice(0, 4000)); }
-  ok(`Square: ${path}${variant ? ' [' + variant + ']' : ''} → ${name}`, url === SQ + id && shown.includes(name.split(' @')[0]), `${label} → ${url.replace(SQ, '…/')}${shown ? '' : ' (service not shown)'}`);
+  const optOk = !option || (hint.includes(option) && shown.includes(option));
+  ok(`Square: ${path}${variant ? ' [' + variant + ']' : ''} → ${name}${option ? ' (option "' + option + '")' : ''}`, url === SQ + id && shown.includes(name.split(' @')[0]) && optOk, `${label} → ${url.replace(SQ, '…/')}${shown ? '' : ' (service not shown)'}${option && !optOk ? ' (option hint/label missing: ' + hint + ')' : ''}`);
 }
 // podcasting / voice-over: one button per Square service
 await sqPage.goto(BASE + '/products/book-podcasting-voice-over-session', { waitUntil: 'load' });
@@ -149,10 +161,10 @@ ok('Square: podcasting/voice-over offers Video Podcasting and Voice-Over Session
 // unmapped duration: explains instead of linking to a different service
 await sqPage.goto(BASE + '/products/recording-session', { waitUntil: 'load' });
 await sqPage.waitForTimeout(1500);
-await sqPage.evaluate(() => { const r = [...document.querySelectorAll('variant-radios input[type=radio]')].find((i) => /^5/.test(i.value)); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } });
+await sqPage.evaluate(() => { const r = [...document.querySelectorAll('variant-radios input[type=radio]')].find((i) => /^9/.test(i.value)); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } });
 await sqPage.waitForTimeout(1800);
-const unm = await sqPage.evaluate(() => ({ note: document.querySelector('.ds-square-note')?.textContent || '', href: document.querySelector('product-form button[name="add"]')?.dataset.dsSquare }));
-ok('Square: 5-hour recording (no Square service) shows a note and the full service list', !!unm.note && /\/services$/.test(unm.href || ''), unm.note.slice(0, 60));
+const unm = await sqPage.evaluate(() => ({ note: document.querySelector('.ds-square-note[data-kind="unmapped"]')?.textContent || '', href: document.querySelector('product-form button[name="add"]')?.dataset.dsSquare }));
+ok('Square: 9-hour recording (no Square option) shows a note and the full service list', !!unm.note && /\/services$/.test(unm.href || ''), unm.note.slice(0, 60));
 // membership links on the Services page
 await sqPage.goto(BASE + '/pages/services', { waitUntil: 'load' });
 const memb = await sqPage.evaluate(() => [...document.querySelectorAll('a[href*="squareup.com/appointments"]')].map((a) => a.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) + ' => ' + a.getAttribute('href').split('/services')[1]));
@@ -163,6 +175,11 @@ await sqPage.waitForTimeout(1500);
 const hoodie = await sqPage.evaluate(() => ({ text: document.querySelector('product-form button[name="add"], #add-to-cart')?.textContent?.trim(), sq: document.querySelector('product-form button[name="add"], #add-to-cart')?.dataset.dsSquare || '' }));
 await Promise.all([sqPage.waitForURL(/\/cart$/, { timeout: 15000 }).catch(() => {}), sqPage.evaluate(() => document.querySelector('product-form button[name="add"], #add-to-cart')?.click())]);
 ok('Merch (hoodie) still adds to the Shopify cart', !hoodie.sq && /\/cart$/.test(new URL(sqPage.url()).pathname), hoodie.text + ' → ' + sqPage.url());
+await sqPage.waitForTimeout(1200);
+const hoodieCart = await sqPage.evaluate(() => document.querySelector('#ds-cart')?.innerText.replace(/\s+/g, ' ') || '');
+await sqPage.route('**/disco-sundays.myshopify.com/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
+const [hnav] = await Promise.all([sqPage.waitForRequest((r) => /myshopify\.com\/cart\//.test(r.url()), { timeout: 8000 }).catch(() => null), sqPage.click('#checkout').catch(() => null)]);
+ok('Merch (hoodie) cart line and Shopify checkout permalink', /Hoodie/i.test(hoodieCart) && !!hnav && /\/cart\/\d+:1/.test(hnav.url()), hoodieCart.slice(0, 80) + ' → ' + (hnav ? hnav.url().slice(0, 90) : 'no checkout'));
 await sqPage.close();
 
 // 10. native replacements for Elfsight (EN + ES), and no Elfsight requests anywhere

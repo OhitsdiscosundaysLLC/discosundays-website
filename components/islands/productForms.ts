@@ -12,8 +12,8 @@ export function bindProductForms(lang: string): () => void {
   const prefix = lang === 'es' ? '/es' : '';
   const handle = m ? decodeURIComponent(m[1]) : '';
   const T = lang === 'es'
-    ? { book: 'Reservar ahora', bookX: (n: string) => `Reservar: ${n}`, choose: 'Elegir una sesión en Square', note: 'Esta duración todavía no se puede reservar en línea. Elige otra sesión en Square o escríbenos a ohitsdiscosundays@gmail.com.' }
-    : { book: 'Book now', bookX: (n: string) => `Book ${n}`, choose: 'Choose a session on Square', note: 'This length isn’t bookable online yet. Choose another session on Square or email ohitsdiscosundays@gmail.com.' };
+    ? { book: 'Reservar ahora', bookX: (n: string) => `Reservar: ${n}`, choose: 'Elegir una sesión en Square', note: 'Esta duración todavía no se puede reservar en línea. Elige otra sesión en Square o escríbenos a ohitsdiscosundays@gmail.com.', pick: (o: string) => `En Square, elige la opción «${o}».` }
+    : { book: 'Book now', bookX: (n: string) => `Book ${n}`, choose: 'Choose a session on Square', note: 'This length isn’t bookable online yet. Choose another session on Square or email ohitsdiscosundays@gmail.com.', pick: (o: string) => `On Square, choose the “${o}” option.` };
 
   const selected = (): ShopifyVariant | undefined => {
     if (!product) return;
@@ -58,9 +58,11 @@ export function bindProductForms(lang: string): () => void {
         btn.hidden = true;
       } else { box?.remove(); btn.hidden = false; }
       let note = holder.querySelector<HTMLElement>('.ds-square-note');
-      if (b.unmappedVariant) {
+      const msg = b.unmappedVariant ? T.note : b.option ? T.pick(b.option) : '';
+      if (msg) {
         if (!note) { note = document.createElement('p'); note.className = 'ds-square-note'; note.style.cssText = 'margin:10px 0 0;font-size:14px;opacity:.85'; holder.append(note); }
-        note.textContent = T.note;
+        note.textContent = msg;
+        note.dataset.kind = b.unmappedVariant ? 'unmapped' : 'option';
       } else note?.remove();
     });
   };
