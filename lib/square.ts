@@ -4,7 +4,9 @@
 export const SQUARE_BOOKING_BASE = 'https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services';
 export const squareServiceUrl = (id: string) => `${SQUARE_BOOKING_BASE}/${id}`;
 
-export type SquareService = { id: string; name: string; price: string };
+/** `url` is set only when the service is published on a different Square booking site than SQUARE_BOOKING_BASE. */
+export type SquareService = { id: string; name: string; price: string; url?: string };
+export const serviceUrl = (sv: SquareService) => sv.url || squareServiceUrl(sv.id);
 
 export const SQUARE_SERVICES = {
   HOUR_1: { id: 'KFW5FLXFO6VHQ2WIMFYS6CAO', name: '1 Hour Session', price: '$60.00 · 1 hr' },
@@ -21,6 +23,8 @@ export const SQUARE_SERVICES = {
   BEAT_MAKING: { id: 'VBPMKUXNZJZY4KZENS2PCDKR', name: 'Custom Beat Making Service', price: '$150.00 · 5 hr' },
   REHEARSAL: { id: 'ZQEFZXQ6FZZL67BMLGZDNS7W', name: 'Rehearsal Space | Space Rental', price: 'Price varies · 30 min+' },
   CONSULTATION: { id: 'PE3WIZC2VCZQD26L3AF7VOGN', name: 'Consultation Session', price: '$50.00 · 30 min' },
+  // Only published on the second Square booking site (fk5phm6o38fjpy, same location); verified 2026-11-30.
+  POST_PRODUCTION: { id: 'RIJSZM4DEF4XUVMPQBNMEE3W', name: 'Post Production & Sound Design', price: '$150.00 · 5 hr', url: 'https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/RIJSZM4DEF4XUVMPQBNMEE3W' },
   UNLIMITED_MEMBERSHIP: { id: 'VHW4XWH3IKLBXRJUNNBC37MQ', name: 'Disco Sundays Unlimited membership', price: '$200.00 · 4 hr' },
   CREATOR_MEMBERSHIP: { id: '5BUHF6IGSFB5TAN6X7AERV7J', name: 'Creator Membership / Personal Audio Engineer Plan', price: '$250.00 · 4 hr' },
 } satisfies Record<string, SquareService>;
@@ -64,10 +68,12 @@ export const BOOKING_RULES: Record<string, BookingRule> = {
   'rehearsal-space': { kind: 'byVariant', variants: opts('REHEARSAL', { '1 Hour': '1 Hour', '2 Hours': '2 Hours', '3 Hours': '3 Hours', '4 Hours': '4 Hours', '5 Hours': '5 Hours', '6 Hours': '6 Hours', '7 Hours': '7 Hours', '8 Hours': '8 Hour' }) },
   // Square has the 30-minute consultation only; the website's 1 Hour option has no Square counterpart.
   'consultation-session': { kind: 'byVariant', variants: { '30 Minutes': 'CONSULTATION' } },
+  // Square has one Post Production & Sound Design service ($150 · 5 hr); every website length books it.
+  'post-production': { kind: 'all', target: 'POST_PRODUCTION' },
 };
 
 /** Website services with no corresponding Square service (documented blockers; they keep the Shopify flow). */
-export const UNMAPPED = ['post-production'] as const;
+export const UNMAPPED = [] as const;
 
 export type Booking = { services: SquareService[]; option?: string; unmappedVariant: boolean };
 const resolve = (t: Target) => (typeof t === 'string' ? { service: SQUARE_SERVICES[t], option: undefined } : { service: SQUARE_SERVICES[t.service], option: t.option });
@@ -82,16 +88,22 @@ export function bookingFor(handle: string, variantTitle?: string): Booking | nul
   return { services: [r.service], option: r.option, unmappedVariant: false };
 }
 
+const SQUARE_LINK = /^https:\/\/(book\.squareup\.com|checkout\.square\.site|square\.link)\//;
+
 /**
- * Page-level link corrections: links whose text names a specific Square service but point at the general
- * services list are pointed at that service. (Applied when pages render; the generic "Book your appointment"
- * button keeps the full list on purpose.)
+ * Page-level link corrections, applied when pages render:
+ * - every link to Square (booking site, Square checkout links) opens in a new tab, so the website stays open
+ * - links whose text names the Unlimited membership but point at the general services list open that service
+ *   (the generic "Book your appointment" button keeps the full list on purpose)
  */
 export function fixSquareLinks(html: string): string {
-  const base = SQUARE_BOOKING_BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return html.replace(new RegExp(`(<a\\b[^>]*href=")${base}("[^>]*>)([\\s\\S]*?)(</a>)`, 'g'), (m, a, b, inner: string, c) => {
+  return html.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/g, (m, attrs: string, inner: string) => {
+    const hm = attrs.match(/\bhref="([^"]*)"/);
+    if (!hm || !SQUARE_LINK.test(hm[1])) return m;
+    let href = hm[1];
     const text = inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-    if (/unlimited/i.test(text)) return `${a}${squareServiceUrl(SQUARE_SERVICES.UNLIMITED_MEMBERSHIP.id)}${b}${inner}${c}`;
-    return m;
+    if (href === SQUARE_BOOKING_BASE && /unlimited/i.test(text)) href = squareServiceUrl(SQUARE_SERVICES.UNLIMITED_MEMBERSHIP.id);
+    const rest = attrs.replace(/\s*\bhref="[^"]*"/, '').replace(/\s*\btarget="[^"]*"/, '').replace(/\s*\brel="[^"]*"/, '');
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer"${rest}>${inner}</a>`;
   });
 }

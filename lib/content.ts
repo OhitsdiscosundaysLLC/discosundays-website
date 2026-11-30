@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import routes from '@/content/routes.json';
 import { optimizeHtml } from './media';
-import { fixSquareLinks } from './square';
+import { BOOKING_RULES, fixSquareLinks } from './square';
 
 export type PageContent = {
   path: string;
@@ -75,6 +75,13 @@ function load(file: string): PageContent {
   if (!cache.has(file)) {
     const page = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', file.replace(/^content\//, '')), 'utf8')) as PageContent;
     page.html = fixThemeDefects(fixSquareLinks(optimizeHtml(page.html)));
+    // Services book on Square: their product pages drop shopping-only details (quantity, Shop Pay instalments,
+    // "+ Free Shipping"). Merchandise pages are unchanged.
+    const ph = page.path.match(/^(?:\/es)?\/products\/([^/?#]+)/);
+    if (ph && BOOKING_RULES[decodeURIComponent(ph[1])]) {
+      page.bodyClass = `${page.bodyClass || ''} ds-square-service`.trim();
+      page.html = page.html.replace(/<p>\+ Free Shipping<\/p>/g, '');
+    }
     cache.set(file, page);
   }
   return cache.get(file)!;

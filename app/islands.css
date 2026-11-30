@@ -24,3 +24,15 @@
 .ds-elf-select{width:100%;padding:12px;border:1px solid rgba(0,0,0,.2);border-radius:4px;font:inherit;background:#fff}
 .ds-elf-success{text-align:center;padding:40px 16px}.ds-elf-success h3{font-size:24px;margin:0 0 10px}
 
+
+/* Services book on Square: no quantity or Shop Pay instalments on service pages and service pop-ups */
+body.ds-square-service .product-form__quantity,
+body.ds-square-service shopify-payment-terms,
+quick-add-modal.ds-square-service .product-form__quantity,
+quick-add-modal.ds-square-service shopify-payment-terms { display: none !important; }
+
+/* Reserve the Google reviews carousel's height until it is built, so the footer below doesn't jump
+   (measured rendered heights: 500px up to ~820px wide, 387px from ~990px, 398px from 1200px) */
+[data-island="google-reviews"]:not(:has(.reputon-card)) { min-height: 500px; }
+@media (min-width: 900px) { [data-island="google-reviews"]:not(:has(.reputon-card)) { min-height: 387px; } }
+@media (min-width: 1200px) { [data-island="google-reviews"]:not(:has(.reputon-card)) { min-height: 398px; } }
