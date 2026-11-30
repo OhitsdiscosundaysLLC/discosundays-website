@@ -59,9 +59,9 @@ ok('related products load', related > 0, related + ' items');
 // Cart flow on the one service that is not in Square (Post Production keeps the Shopify cart)
 await page.goto(BASE + '/products/post-production', { waitUntil: 'load' });
 await page.waitForTimeout(2000);
-await page.evaluate(() => { const r = document.querySelectorAll('variant-radios input[type=radio]')[1]; if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } });
+await page.evaluate(() => { const sel = document.querySelector('variant-selects select'); if (sel) { sel.value = '2 Hours'; sel.dispatchEvent(new Event('change', { bubbles: true })); } });
 await page.waitForTimeout(2000);
-await page.evaluate(() => { const f = document.querySelector('product-form form'); const btn = f?.querySelector('button[name=add],[type=submit]'); btn ? btn.click() : f?.requestSubmit(); });
+await page.evaluate(() => { const btn = document.querySelector('form#addToCartForm #add-to-cart, product-form button[name=add]'); btn ? btn.click() : document.querySelector('form#addToCartForm')?.requestSubmit(); });
 await page.waitForTimeout(3500);
 ok('add to cart navigates to /cart', /\/cart$/.test(new URL(page.url()).pathname), page.url());
 const cartTxt = await page.evaluate(() => document.querySelector('#ds-cart')?.innerText || '');
