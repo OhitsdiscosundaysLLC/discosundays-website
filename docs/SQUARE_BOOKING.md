@@ -4,8 +4,14 @@ Square Appointments is the booking system. The booking site is
 https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services
 
 Each Square service has its own URL, `…/services/<SERVICE_ID>`. The IDs, names, prices, options and descriptions below were read
-from the live booking site on **2026-11-30**. It listed 26 services. A website service is linked to a Square service only when
-they are clearly the same offering.
+from the live booking site on **2026-11-30** and re-read later that day. It lists 26 services. A website service is linked to a
+Square service only when they are clearly the same offering.
+
+The location also has a second Square booking site, which the owner pointed to for Post Production:
+https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services
+- It lists 31 services with the same IDs.
+- Five appear only there: **Post Production & Sound Design** `RIJSZM4DEF4XUVMPQBNMEE3W`, Meetings, 4 Hours Sessions, Visit Studio, 1 Hour Course Training Session and Disco Sundays Live Showcase.
+- Post Production is linked to that site. Everything else stays on the main site above.
 
 Code:
 - [`lib/square.ts`](../lib/square.ts) holds the IDs and rules.
@@ -15,14 +21,26 @@ Code:
 
 1. The visitor opens a service from the Home, Services or Shop page, a menu or a collection.
 2. On the product page, the main button reads **Book now** instead of *Add to cart*.
-3. Pressing it opens that exact Square service, where the visitor picks the date and time, gives their details and pays.
+3. Pressing it opens that exact Square service **in a new browser tab**; the website stays open in its own tab. Square
+   handles the option, staff, date and time, customer details and payment. All Square links and buttons use
+   `target="_blank" rel="noopener noreferrer"`. The buttons have an accessible label, e.g. "Book Recording Session on
+   Square (opens in a new tab)".
 4. Some Square services carry several options (for example "Full Production Session" with 1–5 hours). For these, the page
    shows "On Square, choose the "3 Hours" option." with the option label exactly as it appears on Square. Square does not
    let a link preselect an option.
 5. If the chosen length has no Square equivalent, the button reads **Choose a session on Square** and a note explains why.
    The button opens the full Square list, never a different service.
-6. The "quick add" buttons on the Shop page and in "You may also like" read **Book now** for services and open Square.
-7. Merchandise (the hoodie) and Post Production (not on Square) keep Add to cart → cart → Shopify checkout.
+6. Shop page and "You may also like" cards:
+   - single-option services (Custom Beat Making, Performance Videos) read **Book now** and open Square;
+   - "Choose options" opens the theme's pop-up, where the main button reads **Book now** and opens Square;
+   - the quantity field is hidden in pop-ups for services.
+
+   Four products use the theme's custom "buy now" template: Full Production, Podcasting/Voice-Over, Consultation and Post
+   Production. The theme's pop-up cannot load these, which is also true on discosundays.com, so their "Choose options"
+   button opens the product page.
+7. Service pages no longer show the quantity field, the Shop Pay instalments banner or "+ Free Shipping", because Square
+   takes the payment. Their content and layout are unchanged.
+8. Merchandise (the hoodie) keeps Buy now → cart → Shopify checkout, with its quantity, instalments banner and delivery estimate.
 
 ## Mapping (all verified on 2026-11-30)
 
@@ -46,7 +64,7 @@ Code:
 | Rehearsal Space | 1–8 Hours | Rehearsal Space \| Space Rental | "1 Hour" … "8 Hour" | `ZQEFZXQ6FZZL67BMLGZDNS7W` |
 | Consultation Session | 30 Minutes | Consultation Session ($50 · 30 min) | — | `PE3WIZC2VCZQD26L3AF7VOGN` |
 | | 1 Hour | — | no 1-hour consultation on Square | — |
-| Post Production & Sound Design | all | **none on Square**; keeps the Shopify cart | — | — |
+| Post Production & Sound Design | all (1–8 Hours) | Post Production & Sound Design ($150 · 5 hr), on booking site `fk5phm6o38fjpy` | — | `RIJSZM4DEF4XUVMPQBNMEE3W` |
 | Services page: "Disco Sundays Unlimited Studio Membership Plan" | — | Disco Sundays Unlimited membership | — | `VHW4XWH3IKLBXRJUNNBC37MQ` |
 | Services page: "Premium Membership Package" | — | Creator Membership / Personal Audio Engineer Plan ($250) | — | `5BUHF6IGSFB5TAN6X7AERV7J` |
 | Services page: "Book Your Appointment with Square" | — | full services list (generic on purpose) | — | — |
@@ -71,7 +89,8 @@ Square is the booking source of truth: the customer pays the Square price. Websi
 | Recording Session 9–10 Hours | $540 / $600 | no option |
 | Rehearsal Space 2 Hours | $100 | price matches, but the Square option's duration is set to **30 min** |
 | Consultation 1 Hour | $100 | no option (Square has 30 min only) |
-| Post Production & Sound Design | $150/hr | no Square service |
+| Post Production & Sound Design | $150/hr, 1–8 hours | one service, $150 · 5 hr, only on the second booking site |
+| Mixing, Video Podcasting, Crash Test | Mixing $75 · 1 hr; Video Podcasting $100 · 1 hr; Crash Test $75 · 1 hr (main site) | the second site shows newer settings for the same services: Mixing "Regular $75 / 2 hours $150"; Video Podcasting and Crash Test "Price varies" |
 | Creator Membership | — | listed **twice**: `5BUHF6IGSFB5TAN6X7AERV7J` ($250 · 4 hr, linked from the website) and `VN6NGGAFA67BIQRLN2ZEJNHP` ("200" · 4 hr) |
 
 Square services the website does not sell are still reachable through the general "Book Your Appointment" list:
@@ -79,4 +98,6 @@ Square services the website does not sell are still reachable through the genera
 - Live Session Performances (members);
 - the free Membership Sessions.
 
-Any of the rows above becomes a one-line change in `BOOKING_RULES` once it is fixed in Square.
+Any of the rows above becomes a one-line change in `BOOKING_RULES` once it is fixed in Square. If you want every button to
+use the second booking site (`fk5phm6o38fjpy`), that is also a one-line change (`SQUARE_BOOKING_BASE`). Note that the
+Live Performance Session (`4KETI3UTKIT76B7Q33UFEKCB`) is listed only on the main site.

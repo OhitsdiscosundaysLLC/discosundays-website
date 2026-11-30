@@ -1,6 +1,6 @@
 # Completion audit — original site vs. rebuild
 
-_Audited 2026-11-29 against https://discosundays.com (live crawl of 2026-11-24, re-checked against the live sitemap on 2026-11-29: all 85 sitemap URLs present)._
+_Audited 2026-11-29 (booking re-audited 2026-11-30) against https://discosundays.com (live crawl of 2026-11-24, re-checked against the live sitemap on 2026-11-29: all 85 sitemap URLs present)._
 
 How "matches" and "works" were verified:
 - **Exists:** every URL below returns 200 in English and Spanish (`scripts/functional-test.mjs`, check "All URLs return 200").
@@ -47,18 +47,18 @@ How "matches" and "works" were verified:
 | `/policies/privacy-policy` | `/es/policies/privacy-policy` | Yes | Yes | Yes | Static content |
 | `/policies/refund-policy` | `/es/policies/refund-policy` | Yes | Yes | Yes | Static content |
 | `/policies/terms-of-service` | `/es/policies/terms-of-service` | Yes | Yes | Yes | Static content |
-| `/products/1-hour-full-production-session` | `/es/products/1-hour-full-production-session` | Yes | Yes | Yes | Add to cart → Shopify checkout (no Square service yet — see SQUARE_BOOKING.md); Judge.me reviews, related products |
-| `/products/book-engineering-session` | `/es/products/book-engineering-session` | Yes | Yes | Yes | Add to cart → Shopify checkout (no Square service yet — see SQUARE_BOOKING.md); Judge.me reviews, related products |
-| `/products/book-podcasting-voice-over-session` | `/es/products/book-podcasting-voice-over-session` | Yes | Yes | Yes | Two buttons → Square Video Podcasting / Voice-Over Session; Judge.me reviews, related products |
-| `/products/consultation-session` | `/es/products/consultation-session` | Yes | Yes | Yes | Add to cart → Shopify checkout (no Square service yet — see SQUARE_BOOKING.md); Judge.me reviews, related products |
-| `/products/custom-beat-making-service` | `/es/products/custom-beat-making-service` | Yes | Yes | Yes | Add to cart → Shopify checkout (no Square service yet — see SQUARE_BOOKING.md); Judge.me reviews, related products |
-| `/products/full-production-session` | `/es/products/full-production-session` | Yes | Yes | Yes | Add to cart → Shopify checkout (no Square service yet — see SQUARE_BOOKING.md); Judge.me reviews, related products |
-| `/products/mastering` | `/es/products/mastering` | Yes | Yes | Yes | Book now → Square Mastering; Judge.me reviews, related products |
-| `/products/mixing-session` | `/es/products/mixing-session` | Yes | Yes | Yes | Book now → Square Mixing Session; Judge.me reviews, related products |
-| `/products/performance-videos` | `/es/products/performance-videos` | Yes | Yes | Yes | Book now → Square Live Performance Session; Judge.me reviews, related products |
-| `/products/post-production` | `/es/products/post-production` | Yes | Yes | Yes | Add to cart → Shopify checkout (no Square service yet — see SQUARE_BOOKING.md); Judge.me reviews, related products |
-| `/products/recording-session` | `/es/products/recording-session` | Yes | Yes | Yes | Book now → Square 1/2/3 Hour Session (4–9 h: note + full list); Judge.me reviews, related products |
-| `/products/rehearsal-space` | `/es/products/rehearsal-space` | Yes | Yes | Yes | Add to cart → Shopify checkout (no Square service yet — see SQUARE_BOOKING.md); Judge.me reviews, related products |
+| `/products/1-hour-full-production-session` | `/es/products/1-hour-full-production-session` | Yes | Yes | Yes | Book now → Square Full Production Session ("Regular") in a new tab; no quantity / instalments / shipping text; Judge.me reviews, related products |
+| `/products/book-engineering-session` | `/es/products/book-engineering-session` | Yes | Yes | Yes | Book now → Square Engineering Session (named option, 1–8 h) in a new tab; no quantity / instalments / shipping text; Judge.me reviews, related products |
+| `/products/book-podcasting-voice-over-session` | `/es/products/book-podcasting-voice-over-session` | Yes | Yes | Yes | Two buttons → Square Video Podcasting / Voice-Over Session in a new tab; no quantity / instalments / shipping text; Judge.me reviews, related products |
+| `/products/consultation-session` | `/es/products/consultation-session` | Yes | Yes | Yes | 30 min → Square Consultation Session in a new tab (1 h: note + full list); no quantity / instalments / shipping text; Judge.me reviews, related products |
+| `/products/custom-beat-making-service` | `/es/products/custom-beat-making-service` | Yes | Yes | Yes | Book now → Square Custom Beat Making Service in a new tab; no quantity / instalments / shipping text; Judge.me reviews, related products |
+| `/products/full-production-session` | `/es/products/full-production-session` | Yes | Yes | Yes | Book now → Square Full Production Session (named option, 1–5 h; 6 h: note + list) in a new tab; no quantity / instalments / shipping text; Judge.me reviews, related products |
+| `/products/mastering` | `/es/products/mastering` | Yes | Yes | Yes | Book now → Square Mastering in a new tab; no quantity / instalments / shipping text; Judge.me reviews, related products |
+| `/products/mixing-session` | `/es/products/mixing-session` | Yes | Yes | Yes | Book now → Square Mixing Session in a new tab; no quantity / instalments / shipping text; Judge.me reviews, related products |
+| `/products/performance-videos` | `/es/products/performance-videos` | Yes | Yes | Yes | Book now → Square Live Performance Session in a new tab; no quantity / instalments / shipping text; Judge.me reviews, related products |
+| `/products/post-production` | `/es/products/post-production` | Yes | Yes | Yes | Book now → Square Post Production & Sound Design (second booking site) in a new tab; no quantity / instalments / shipping text; Judge.me reviews, related products |
+| `/products/recording-session` | `/es/products/recording-session` | Yes | Yes | Yes | Book now → Square 1/2/3 Hour Session or Recording Session 4–7 h (named option) in a new tab; 8–10 h: note + list; no quantity / instalments / shipping text; Judge.me reviews, related products |
+| `/products/rehearsal-space` | `/es/products/rehearsal-space` | Yes | Yes | Yes | Book now → Square Rehearsal Space (named option, 1–8 h) in a new tab; no quantity / instalments / shipping text; Judge.me reviews, related products |
 | `/products/unisex-disco-sundays-hoodie` | `/es/products/unisex-disco-sundays-hoodie` | Yes | Yes | Yes | Size options, Buy now → cart → Shopify checkout; Printful delivery estimate; Judge.me reviews |
 | `/search` | `/es/search` | Yes | Yes | Yes | Native search (EN/ES) |
 
@@ -66,7 +66,9 @@ How "matches" and "works" were verified:
 
 | Original feature | Status before | What was done | Verified by |
 |---|---|---|---|
-| Square booking on service pages | Product pages used Shopify *Add to cart* | Mapped services open their exact Square service; unmapped ones stay on the cart and are listed as blockers | 10 Square checks (EN + ES), opening the real Square page |
+| Square booking for every service | Product pages and Shop cards used Shopify *Add to cart* / *Buy now* → Shopify checkout | Every service button opens its exact Square service in a new tab and the website tab stays open. This covers product pages, Shop cards, the "Choose options" pop-up and Square links in page content. Quantity, Shop Pay instalments and "+ Free Shipping" are removed from service pages. No service can enter the Shopify cart. | 22 booking journeys on desktop and 17 on mobile (EN + ES), each through to Square's date & time step, plus Shop card and pop-up checks |
+| Shop "Choose options" on Full Production, Podcasting/Voice-Over, Consultation, Post Production | Theme pop-up failed ("Cannot read properties of null"), same on discosundays.com, so the button did nothing | Opens the product page, where the visitor picks the length and books | One check per card, EN + ES |
+| Google reviews carousel above the footer | Built after load, pushing an on-screen footer down 500 px on mobile (Projects CLS 0.27) | Space reserved until the carousel is built; final layout unchanged | Lighthouse mobile CLS |
 | Elfsight team gallery (`/pages/team`, `/es/pages/team`) | Loaded from Elfsight, popped in late (layout shift 0.28) | Native gallery with the 12 original photos (originals in `media-originals/`), names, roles and lightbox | Check: 12 photos, lightbox opens, no Elfsight requests |
 | Elfsight YouTube gallery (`/pages/projects`, ES) | Loaded from Elfsight | Native grid/slider with all 28 videos (IDs, titles, durations, local thumbnails) and popup player | Check: videos listed, popup plays |
 | Elfsight EPK form (`/pages/artist-press-kit-epk`, ES) | Elfsight form | Same fields and layout, native validation, file upload, delivery by Resend | Check: validation, submission, input kept on failure |
