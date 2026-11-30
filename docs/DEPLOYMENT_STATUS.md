@@ -12,7 +12,7 @@ _Last updated: 2026-11-30_
 | Deployment protection | Vercel Authentication on for all deployment URLs (log in to the Vercel team to view) |
 | Indexing | `robots.txt` disallows everything until `ALLOW_INDEXING=1` is set at launch |
 | Environment variables | `RESEND_API_KEY` (sensitive, Production only), `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` (Production + Preview). No secret is in the repository. |
-| Last tested build | `dpl_BMYccTfQvxiXsJmqeAzUUkXJBE5Q` (preview, `9ca171f`): 48/48 functional checks on the deployed URL |
+| Last tested build | Production `dpl_5MQ98AW5FGGzXTbDVJ5jZ5zEwu3A` (`main` `6a6f336`, disco-sundays-website.vercel.app): **48/48** functional checks on the deployed URL |
 
 ## History
 
@@ -24,3 +24,4 @@ _Last updated: 2026-11-30_
 | 2026-11-25 | `dpl_NEcmmYq1ZQn1GmEbgArii5MMb2Gj` | Code-only commit, skipped by the Ignored Build Step as intended |
 | 2026-11-25 | `dpl_B3ymognsjTRLQUmWArWi3DDKh8VN` (from GitHub `9a6f75d`) | **Built from the repository with code + data. 27/27 functional checks passed on the deployed URL.** Aliases: disco-sundays-website.vercel.app (Vercel-auth protected). |
 | 2026-11-30 | `dpl_BMYccTfQvxiXsJmqeAzUUkXJBE5Q` (preview from `improvements` `9ca171f`) | Square booking, Elfsight removal, Resend, performance. **48/48 on the deployed URL.** Fast-forwarded into `main`. |
+| 2026-11-30 | `dpl_5MQ98AW5FGGzXTbDVJ5jZ5zEwu3A` (production from `main` `6a6f336`) | **48/48 on disco-sundays-website.vercel.app.** discosundays.com not touched. |
