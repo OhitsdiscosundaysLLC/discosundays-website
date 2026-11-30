@@ -70,11 +70,29 @@ function fixThemeDefects(html: string): string {
     .replace(/href="((?:\/es)?\/blogs\/news)\?page=1"/g, 'href="$1"');
 }
 
+// The theme's "Choose options" pop-up (quick-add.js) reads the product page's section[id^="MainProduct-"]. Products on
+// the custom "buy now" template have no such section, so on discosundays.com their pop-up fails ("Cannot read
+// properties of null") and the button does nothing. Those buttons open the product page instead.
+const quickAddOk = new Map<string, boolean>();
+function hasMainProduct(url: string): boolean {
+  const handle = url.replace(/^\/es(?=\/)/, '').replace(/^\/products\//, '').replace(/[?#].*$/, '');
+  if (!quickAddOk.has(handle)) {
+    let ok = true;
+    try { ok = fs.readFileSync(path.join(process.cwd(), 'content', 'pages', 'products', `${handle}.json`), 'utf8').includes('id=\\"MainProduct-'); } catch { /* unknown page: leave as is */ }
+    quickAddOk.set(handle, ok);
+  }
+  return quickAddOk.get(handle)!;
+}
+function fixQuickAddOpeners(html: string): string {
+  return html.replace(/<button\b([^>]*\bdata-product-url="([^"]+)"[^>]*)>/g, (m, attrs: string, url: string) =>
+    hasMainProduct(url) ? m : `<button${attrs} data-ds-open-page="${url}">`);
+}
+
 const cache = new Map<string, PageContent>();
 function load(file: string): PageContent {
   if (!cache.has(file)) {
     const page = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', file.replace(/^content\//, '')), 'utf8')) as PageContent;
-    page.html = fixThemeDefects(fixSquareLinks(optimizeHtml(page.html)));
+    page.html = fixQuickAddOpeners(fixThemeDefects(fixSquareLinks(optimizeHtml(page.html))));
     // Services book on Square: their product pages drop shopping-only details (quantity, Shop Pay instalments,
     // "+ Free Shipping"). Merchandise pages are unchanged.
     const ph = page.path.match(/^(?:\/es)?\/products\/([^/?#]+)/);

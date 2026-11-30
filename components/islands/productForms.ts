@@ -178,6 +178,9 @@ export function bindProductForms(lang: string): () => void {
 
   // The theme keeps the button aria-disabled while third-party booking widgets load; clicking it must still add.
   const onClick = (e: Event) => {
+    // "Choose options" on cards whose pop-up cannot load (see lib/content.ts): open the product page instead.
+    const op = (e.target as Element).closest?.('[data-ds-open-page]');
+    if (op) { e.preventDefault(); e.stopImmediatePropagation(); location.href = op.getAttribute('data-ds-open-page')!; return; }
     const b = (e.target as Element).closest?.(BTN) as HTMLButtonElement | null;
     if (b && isQuick(b)) { const sc = b.closest('quick-add-modal') || b.closest('.quick-add, .card-wrapper, .card'); if (sc) renderScope(sc); }
     if (b?.dataset.dsSquare) { e.preventDefault(); e.stopImmediatePropagation(); openSquare(b.dataset.dsSquare); return; }

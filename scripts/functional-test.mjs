@@ -220,23 +220,30 @@ const sqPage = await ctx.newPage();
 for (const lang of ['', '/es']) {
   await sqPage.goto(BASE + lang + '/pages/shop', { waitUntil: 'load' });
   await sqPage.waitForTimeout(2500);
-  const qa = await sqPage.evaluate(() => [...document.querySelectorAll('.quick-add button[name="add"]')].map((b) => (b.querySelector('span')?.textContent || b.textContent || '').trim() + ' => ' + (b.dataset.dsSquare || '').split('/services/')[1]));
+  const qa = await sqPage.evaluate(() => [...document.querySelectorAll('.quick-add button[name="add"][type="submit"]')].map((b) => (b.querySelector('span')?.textContent || b.textContent || '').trim() + ' => ' + (b.dataset.dsSquare || '').split('/services/')[1]));
   const okQa = qa.length >= 2 && qa.every((x) => /book now|reservar/i.test(x)) && qa.some((x) => x.endsWith('VBPMKUXNZJZY4KZENS2PCDKR')) && qa.some((x) => x.endsWith('4KETI3UTKIT76B7Q33UFEKCB'));
   const here = sqPage.url();
   const [t1] = await Promise.all([ctx.waitForEvent('page', { timeout: 20000 }).catch(() => null), sqPage.evaluate(() => [...document.querySelectorAll('.quick-add button[name="add"]')].find((b) => /VBPMKUXN/.test(b.dataset.dsSquare || ''))?.click())]);
   ok(`Square: Shop${lang} service cards ("Book now") open their Square service in a new tab`, okQa && !!t1 && t1.url().endsWith('VBPMKUXNZJZY4KZENS2PCDKR') && sqPage.url() === here, qa.join(' | ') + ' → ' + (t1 ? t1.url().split('/services/')[1] : 'no tab'));
   if (t1) await t1.close();
-  for (const [title, variant, url, option] of [['Recording Session', '2 Hours', SQ + 'QR6IEWLFU7ZVMZ4G5M37DLLK'], ['Full Production Session', '3 Hours', SQ + 'G7RACDY3ZCZJVUV3NVY2IUVR', '3 Hours'], ['Post Production', '1 Hour', PP]]) {
+  // Cards on the custom "buy now" template: the theme's pop-up cannot load them, so "Choose options" opens the product page
+  for (const [title, handle] of [['Full Production Session', 'full-production-session'], ['Book Podcasting', 'book-podcasting-voice-over-session'], ['Consultation Session', 'consultation-session'], ['Post Production', 'post-production']]) {
+    await sqPage.goto(BASE + lang + '/pages/shop', { waitUntil: 'load' });
+    await sqPage.waitForTimeout(1500);
+    await Promise.all([sqPage.waitForURL(new RegExp('/products/' + handle + '$'), { timeout: 15000 }).catch(() => {}), sqPage.evaluate((title) => [...document.querySelectorAll('modal-opener')].find((m) => (m.closest('.card-wrapper')?.querySelector('.card__heading')?.textContent || '').trim().startsWith(title))?.querySelector('button')?.click(), title)]);
+    ok(`Shop${lang}: "Choose options" on ${title} opens its page (where it books on Square)`, sqPage.url().endsWith(lang + '/products/' + handle), sqPage.url());
+  }
+  for (const [title, variant, url, option] of [['Recording Session', '2 Hours', SQ + 'QR6IEWLFU7ZVMZ4G5M37DLLK'], ['Book Engineering Session', '4 Hours', SQ + 'OAUOZQSYEJ3WYMAZZ76VBI5G', '4 Hour'], ['Rehearsal Space', '3 Hours', SQ + 'ZQEFZXQ6FZZL67BMLGZDNS7W', '3 Hours'], ['Mixing Session', null, SQ + 'QATG23RRM6KKKTSAEK7KUVNJ'], ['Mastering Session', null, SQ + '2IMWD3HQTHV7GK3W57FHRQLF']]) {
     await sqPage.goto(BASE + lang + '/pages/shop', { waitUntil: 'load' });
     await sqPage.waitForTimeout(2000);
-    const opened = await sqPage.evaluate((title) => { const card = [...document.querySelectorAll('.card-wrapper, .card, .grid__item')].find((c) => (c.querySelector('.card__heading')?.textContent || '').includes(title) && c.querySelector('modal-opener button')); card?.querySelector('modal-opener button')?.click(); return !!card; }, title);
+    const opened = await sqPage.evaluate((title) => { const mo = [...document.querySelectorAll('modal-opener')].find((m) => (m.closest('.card-wrapper')?.querySelector('.card__heading')?.textContent || '').trim().startsWith(title)); mo?.querySelector('button')?.click(); return !!mo; }, title);
     await sqPage.waitForTimeout(3500);
-    await sqPage.evaluate((v) => { const m = document.querySelector('quick-add-modal[open]'); const n = v.split(' ')[0]; const r = m && [...m.querySelectorAll('variant-radios input[type=radio]')].find((i) => i.value === v || i.value.split(' ')[0] === n); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } else { const s = m?.querySelector('variant-selects select'); const o = s && [...s.options].find((x) => x.value.split(' ')[0] === n); if (o) { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); } } }, variant);
+    if (variant) await sqPage.evaluate((v) => { const m = document.querySelector('quick-add-modal[open]'); const n = v.split(' ')[0]; const r = m && [...m.querySelectorAll('variant-radios input[type=radio]')].find((i) => i.value === v || i.value.split(' ')[0] === n); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } else { const s = m?.querySelector('variant-selects select'); const o = s && [...s.options].find((x) => x.value.split(' ')[0] === n); if (o) { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); } } }, variant);
     await sqPage.waitForTimeout(2000);
     const mi = await sqPage.evaluate(() => { const m = document.querySelector('quick-add-modal[open]'); const b = m?.querySelector('button[name="add"], #add-to-cart'); const vis = (el) => !!el && el.getClientRects().length > 0; return { open: !!m, label: b?.querySelector('span')?.textContent?.trim() || b?.textContent?.trim(), qty: vis(m?.querySelector('.product-form__quantity')), hint: m?.querySelector('.ds-square-note')?.textContent || '' }; });
     const [t2] = await Promise.all([ctx.waitForEvent('page', { timeout: 20000 }).catch(() => null), sqPage.evaluate(() => document.querySelector('quick-add-modal[open]')?.querySelector('button[name="add"], #add-to-cart')?.click())]);
     const got = t2 ? t2.url() : 'no tab';
-    ok(`Square: Shop${lang} "Choose options" pop-up for ${title} [${variant}] books on Square in a new tab`, opened && mi.open && /book now|reservar/i.test(mi.label || '') && !mi.qty && (!option || mi.hint.includes(option)) && got === url, JSON.stringify(mi) + ' → ' + got.replace(/^https:\/\/book\.squareup\.com\/appointments\//, ''));
+    ok(`Square: Shop${lang} "Choose options" pop-up for ${title}${variant ? ' [' + variant + ']' : ''} books on Square in a new tab`, opened && mi.open && /book now|reservar/i.test(mi.label || '') && !mi.qty && (!option || mi.hint.includes(option)) && got === url, JSON.stringify(mi) + ' → ' + got.replace(/^https:\/\/book\.squareup\.com\/appointments\//, ''));
     if (t2) await t2.close();
   }
 }
