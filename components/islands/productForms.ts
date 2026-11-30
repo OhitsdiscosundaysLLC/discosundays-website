@@ -2,7 +2,7 @@
 // Native behaviour for the theme's product forms, equivalent to Shopify's:
 // - choosing options updates price, availability, the hidden variant id and ?variant= in the URL
 // - "Add to cart" stores the line and opens /cart (what Shopify does when the theme has no cart drawer)
-import { addLine, money, productByHandle, type ShopifyVariant } from '@/lib/cart';
+import { addLine, findVariant, money, productByHandle, type ShopifyVariant } from '@/lib/cart';
 import { bookingFor, squareServiceUrl, SQUARE_BOOKING_BASE } from '@/lib/square';
 
 export function bindProductForms(lang: string): () => void {
@@ -39,11 +39,29 @@ export function bindProductForms(lang: string): () => void {
   // Square booking: bookable services book their exact Square service instead of being added to the cart.
   // Two product templates: the theme's <product-form> and the custom "buy now" form (#addToCartForm).
   const BTN = 'product-form button[name="add"], form#addToCartForm #add-to-cart';
+  // Collection cards ("quick add" on Shop, "You may also like") are separate products, never the page's product.
+  const isQuick = (el: Element) => !!el.closest('.quick-add, product-recommendations, .card-wrapper, .card');
+  const mainButtons = () => Array.from(document.querySelectorAll<HTMLButtonElement>(BTN)).filter((b) => !isQuick(b));
+  const quickTarget = (btn: HTMLButtonElement): string => {
+    const id = Number(btn.closest('form')?.querySelector<HTMLInputElement>('input[name="id"]')?.value);
+    const fv = id ? findVariant(id) : null;
+    const bk = fv ? bookingFor(fv.product.handle, fv.variant.title) : null;
+    if (!fv || !bk) return '';
+    // One Square service (and no option to pick): go straight to it; otherwise open the product page to choose.
+    return bk.services.length === 1 && !bk.option && !bk.unmappedVariant ? squareServiceUrl(bk.services[0].id) : `${prefix}/products/${fv.product.handle}`;
+  };
+  const tagQuick = () => document.querySelectorAll<HTMLButtonElement>(BTN).forEach((btn) => {
+    if (!isQuick(btn) || btn.dataset.dsSquare) return;
+    const t = quickTarget(btn);
+    if (!t) return;
+    btn.dataset.dsSquare = t;
+    (btn.querySelector('span') || btn).textContent = T.book;
+  });
   const mainButton = (form: Element) => form.querySelector<HTMLButtonElement>('button[name="add"], #add-to-cart');
   const renderBooking = (v?: ShopifyVariant) => {
     const b = bookingFor(handle, v?.title ?? v?.option1 ?? undefined);
     if (!b) return;
-    document.querySelectorAll<HTMLButtonElement>(BTN).forEach((btn) => {
+    mainButtons().forEach((btn) => {
       const holder = btn.parentElement!;
       const label = btn.querySelector('span') || btn;
       const single = b.services.length === 1 ? squareServiceUrl(b.services[0].id) : '';
@@ -73,7 +91,7 @@ export function bindProductForms(lang: string): () => void {
     document.querySelectorAll('[id^="price-"] .price').forEach((el) => el.classList.toggle('price--sold-out', !v.available));
     document.querySelectorAll<HTMLInputElement>('product-form input[name="id"], form[action*="/cart/add"] input[name="id"]').forEach((i) => { i.value = String(v.id); i.disabled = false; });
     document.querySelectorAll('shopify-payment-terms').forEach((el) => el.setAttribute('variant-id', String(v.id)));
-    document.querySelectorAll<HTMLButtonElement>(BTN).forEach((b) => {
+    mainButtons().forEach((b) => {
       b.disabled = !v.available;
       b.toggleAttribute('aria-disabled', !v.available);
     });
@@ -98,7 +116,9 @@ export function bindProductForms(lang: string): () => void {
     if (!(form instanceof HTMLFormElement) || !/\/cart\/add/.test(form.getAttribute('action') || '') || !(form.closest('product-form') || form.getAttribute('id') === 'addToCartForm')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    const sq = mainButton(form.closest('product-form') || form)?.dataset.dsSquare;
+    const btn0 = mainButton(form.closest('product-form') || form);
+    if (btn0 && isQuick(btn0) && !btn0.dataset.dsSquare) { const t = quickTarget(btn0); if (t) btn0.dataset.dsSquare = t; }
+    const sq = btn0?.dataset.dsSquare;
     if (sq) { location.href = sq; return; }
     const fd = new FormData(form);
     const id = Number(fd.get('id')) || selected()?.id;
@@ -115,6 +135,7 @@ export function bindProductForms(lang: string): () => void {
   // The theme keeps the button aria-disabled while third-party booking widgets load; clicking it must still add.
   const onClick = (e: Event) => {
     const b = (e.target as Element).closest?.(BTN) as HTMLButtonElement | null;
+    if (b && isQuick(b) && !b.dataset.dsSquare) { const t = quickTarget(b); if (t) b.dataset.dsSquare = t; }
     if (b?.dataset.dsSquare) { e.preventDefault(); e.stopImmediatePropagation(); location.href = b.dataset.dsSquare; return; }
     if (!b || b.disabled) return;
     const form = b.closest('form') || (b.form as HTMLFormElement | null);
@@ -122,6 +143,10 @@ export function bindProductForms(lang: string): () => void {
   };
   document.addEventListener('click', onClick, true);
   offs.push(() => document.removeEventListener('click', onClick, true));
+
+  tagQuick();
+  const qt = [setTimeout(tagQuick, 1500), setTimeout(tagQuick, 4000)];
+  offs.push(() => qt.forEach(clearTimeout));
 
   // Initial state from ?variant=
   const qv = Number(new URLSearchParams(location.search).get('variant'));

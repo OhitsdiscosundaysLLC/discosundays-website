@@ -169,6 +169,15 @@ ok('Square: 9-hour recording (no Square option) shows a note and the full servic
 await sqPage.goto(BASE + '/pages/services', { waitUntil: 'load' });
 const memb = await sqPage.evaluate(() => [...document.querySelectorAll('a[href*="squareup.com/appointments"]')].map((a) => a.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) + ' => ' + a.getAttribute('href').split('/services')[1]));
 ok('Square: Unlimited membership link opens the Unlimited membership service', memb.some((x) => /UNLIMITED/i.test(x) && x.endsWith('/VHW4XWH3IKLBXRJUNNBC37MQ')), memb.join(' | '));
+// Shop page "quick add" buttons on services book on Square instead of adding the service to the cart
+for (const lang of ['', '/es']) {
+  await sqPage.goto(BASE + lang + '/pages/shop', { waitUntil: 'load' });
+  await sqPage.waitForTimeout(2500);
+  const qa = await sqPage.evaluate(() => [...document.querySelectorAll('.quick-add button[name="add"]')].map((b) => (b.textContent || '').trim().replace(/\s+/g, ' ') + ' => ' + (b.dataset.dsSquare || '').split('/services/')[1]));
+  const okQa = qa.length >= 2 && qa.some((x) => x.endsWith('VBPMKUXNZJZY4KZENS2PCDKR')) && qa.some((x) => x.endsWith('4KETI3UTKIT76B7Q33UFEKCB'));
+  await Promise.all([sqPage.waitForURL(/book\.squareup\.com/, { timeout: 30000 }).catch(() => {}), sqPage.evaluate(() => [...document.querySelectorAll('.quick-add button[name="add"]')].find((b) => /VBPMKUXN/.test(b.dataset.dsSquare || ''))?.click())]);
+  ok(`Square: Shop${lang} quick-add on services opens their Square service`, okQa && sqPage.url().endsWith('VBPMKUXNZJZY4KZENS2PCDKR'), qa.join(' | ') + ' → ' + sqPage.url().split('/services/')[1]);
+}
 // merchandise still uses the Shopify cart
 await sqPage.goto(BASE + '/products/unisex-disco-sundays-hoodie', { waitUntil: 'load' });
 await sqPage.waitForTimeout(1500);
