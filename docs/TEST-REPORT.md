@@ -130,7 +130,8 @@ All 102 routes (85 sitemap URLs + pagination, policies, cart and search, EN and 
   - `?page=1` blog links;
   - the cart's Shopify sign-in link;
   - the "Text Us" booking contact, which linked to a relative URL "833-559-7876".
-- **Console:** every page logged "SearchForm is not defined", also on the live site, because the theme never loaded `search-form.js`. Fixed.
+- **Console:** every page logged "SearchForm is not defined", also on the live site, because the theme never loaded `search-form.js`. Fixed: it now loads once, before `main-search.js` / `predictive-search.js`. Rechecked on search, home (EN and ES), services and product pages: no errors left.
+- **Production re-run** (disco-sundays-website.vercel.app, `3d19bf7`): 61/61 functional checks; 102 routes × 3 widths all 200; 155 internal links, 0 broken; no overflow; no broken images.
 - **Missing assets (same on the live site, not visible):** `img/paralax-3.png`, `img/paralax-4.png` and `pages/img/banner-bg-1.jpg` are referenced by the theme's decorative parallax layers and 404 on discosundays.com too.
 - **Broken images:** none besides Metricool's tracking pixel.
 - **SEO:**
