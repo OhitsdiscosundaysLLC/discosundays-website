@@ -157,7 +157,11 @@ const pickVariant = async (pg, v) => pg.evaluate((v) => {
 }, v);
 // On Square: pick the option (if any) and a staff member, press Book, expect the date & time step for that service.
 const throughToCalendar = async (sq, name, option) => {
-  await sq.waitForLoadState('load').catch(() => {});
+  // Square keeps the previous visit's choices in this browser; a customer arriving from the website starts fresh.
+  await sq.waitForLoadState('domcontentloaded').catch(() => {});
+  await sq.context().clearCookies({ domain: /squareup\.com$/ }).catch(() => {});
+  await sq.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch {} }).catch(() => {});
+  await sq.reload({ waitUntil: 'load' }).catch(() => {});
   await sq.waitForSelector('market-button', { timeout: 30000 }).catch(() => {});
   await sq.waitForTimeout(2500);
   const shown = await sq.evaluate(() => document.body.innerText);
