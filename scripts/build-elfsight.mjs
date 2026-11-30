@@ -188,7 +188,7 @@ for (const [id, kind] of Object.entries(KIND)) {
       kind: FORM_KIND[id],
       successTitle: settings.submitMessageTitle || 'Thank you!',
       successText: settings.submitMessageText || '',
-      fields: (settings.fields || []).filter((f) => !['paragraph', 'heading'].includes(f.type)).map((f) => ({ type: f.type, label: (f.label || f.name || '').trim(), required: !!f.required })),
+      fields: (settings.fields || []).filter((f) => !['paragraph', 'heading'].includes(f.type)).map((f) => ({ type: f.type, label: (f.label || f.name || '').trim(), required: !!f.required, placeholder: f.placeholder || '', options: (f.options || f.choices || []).map((o) => (typeof o === 'string' ? o : o.label ?? o.value ?? o.text ?? '')).filter(Boolean) })),
     };
   }
 
