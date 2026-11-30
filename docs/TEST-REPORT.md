@@ -150,3 +150,63 @@ All 102 routes (85 sitemap URLs + pagination, policies, cart and search, EN and 
 | Recording Session | 60 | 95 | 8.5 s | 0.009 |
 
 Lighthouse's render-blocking audit names the main remaining mobile cost: the theme's jQuery, jQuery UI, Slick and Bootstrap load synchronously in `<head>` (about 1–1.4 s each on simulated slow 4G). The theme's inline scripts call `$()` while the page parses, so these can't be deferred without rewriting the theme's scripts.
+
+## 2026-11-30 (final): Square booking in a new tab, everywhere
+
+### Functional checks: 105/105 on production (disco-sundays-website.vercel.app, `3412bac`)
+
+**Booking journeys.** There are 22 on desktop (16 English, 6 Spanish) and 17 on mobile (390 px).
+- **Services covered:**
+  - Recording 1 h, 2 h, 3 h and 5 h; Full Production 1 h and 3 h; 1-Hour Full Production;
+  - Mixing; Mastering; Engineering 4 h; Custom Beat Making; Rehearsal 2 h; Performance Videos;
+  - Consultation 30 min; Post Production; Video Podcasting and Voice-Over;
+  - in Spanish: Recording, Engineering, Rehearsal, Post Production and Voice-Over.
+- **On the website page, each check confirms:**
+  - the button reads "Book now" / "Reservar ahora", has an accessible "opens in a new tab" label and is at least 40 px tall;
+  - the page names the Square option to pick, where Square has options;
+  - no quantity field, Shop Pay instalments banner or "Free Shipping" text is shown;
+  - there is no horizontal overflow.
+- **On click, each check confirms:**
+  - Square opens in a **new tab**, at that service's exact URL;
+  - the website tab stays where it was.
+- **On Square, each check confirms:**
+  - the service (and option) is shown;
+  - after choosing the option and a staff member, "Book" reaches Square's **date & time step** (`/availability`).
+- Nothing is booked or paid; the run stops at the calendar.
+- After all journeys, the Shopify cart is still empty on desktop and on mobile.
+
+**Shop page, English and Spanish.**
+- Custom Beat Making and Performance Videos cards ("Book now") open Square in a new tab.
+- The "Choose options" pop-up for Recording 2 h, Engineering 4 h (with the option hint), Rehearsal 3 h, Mixing and Mastering reads "Book now", hides the quantity and opens the right Square service in a new tab.
+- "Choose options" on Full Production, Podcasting/Voice-Over, Consultation and Post Production opens the product page. The theme's pop-up cannot load these four, on the live site as well.
+
+**Square links in page content, English and Spanish.** All links on the Services page and the Home "Membership" Square checkout link use `target="_blank" rel="noopener noreferrer"`. The Unlimited membership link opens its own service.
+
+**Merchandise (hoodie).** The "Buy now" button is unchanged. Size M → cart line "Disco Sundays™ Hoodie $50.00 Size: M" → Shopify checkout permalink.
+
+### Site audit on production: complete (306 page loads)
+
+102 routes × desktop, tablet and mobile:
+- every page answers 200, except the intentional `/404-test-page` (EN/ES);
+- 155 internal links checked, 0 broken;
+- no horizontal overflow and no broken images;
+- `sitemap.xml` lists 94 URLs; `robots.txt` answers 200;
+- console: no script errors. The only messages are the 404s of the theme's decorative parallax images, which 404 on discosundays.com too, and blocked test video requests.
+
+### Projects page footer (mobile)
+
+The Google reviews carousel above the footer is built after load. It used to push an on-screen footer down 500 px. Its space is now reserved until it's built.
+
+Lighthouse on production, three runs:
+
+| Run | Mobile score | Mobile CLS | Desktop score | Desktop CLS |
+|---|---|---|---|---|
+| 1 | 70 | 0.006 | 99 | 0.001 |
+| 2 | 72 | 0.006 | 99 | 0.001 |
+| 3 | 70 | 0.006 | 98 | 0.001 |
+
+Mobile was 56–64 with CLS up to 0.27 before.
+
+### Official domain
+
+discosundays.com still answers `powered-by: Shopify`. The DNS was not moved, as instructed, so it does not show these changes. The latest version is live on the Vercel production deployment.
