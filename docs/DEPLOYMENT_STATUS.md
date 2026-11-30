@@ -1,6 +1,6 @@
 # Deployment status
 
-_Last updated: 2026-11-25_
+_Last updated: 2026-11-30_
 
 | Item | State |
 |---|---|
@@ -11,8 +11,8 @@ _Last updated: 2026-11-25_
 | Custom domain | **None attached.** discosundays.com still points at Shopify and is unchanged. |
 | Deployment protection | Vercel Authentication on for all deployment URLs (log in to the Vercel team to view) |
 | Indexing | `robots.txt` disallows everything until `ALLOW_INDEXING=1` is set at launch |
-| Environment variables still to add | `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` (forms). `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_SHOPIFY_CHECKOUT_DOMAIN` have safe defaults in code. |
-| Last tested build | `dpl_B3ymognsjTRLQUmWArWi3DDKh8VN`, built by Vercel from GitHub: 27/27 functional checks on the deployed URL; visual comparison in TEST-REPORT.md |
+| Environment variables | `RESEND_API_KEY` (sensitive, Production only), `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` (Production + Preview). No secret is in the repository. |
+| Last tested build | `dpl_BMYccTfQvxiXsJmqeAzUUkXJBE5Q` (preview, `9ca171f`): 48/48 functional checks on the deployed URL |
 
 ## History
 
@@ -23,3 +23,4 @@ _Last updated: 2026-11-25_
 | 2026-11-25 | `dpl_5pV4RdV2M15XPjNk6pU5gRKW2cmH` (preview) | Uploaded build of exactly this code and data. **27/27 functional checks passed on the deployed URL.** |
 | 2026-11-25 | `dpl_NEcmmYq1ZQn1GmEbgArii5MMb2Gj` | Code-only commit, skipped by the Ignored Build Step as intended |
 | 2026-11-25 | `dpl_B3ymognsjTRLQUmWArWi3DDKh8VN` (from GitHub `9a6f75d`) | **Built from the repository with code + data. 27/27 functional checks passed on the deployed URL.** Aliases: disco-sundays-website.vercel.app (Vercel-auth protected). |
+| 2026-11-30 | `dpl_BMYccTfQvxiXsJmqeAzUUkXJBE5Q` (preview from `improvements` `9ca171f`) | Square booking, Elfsight removal, Resend, performance. **48/48 on the deployed URL.** Fast-forwarded into `main`. |

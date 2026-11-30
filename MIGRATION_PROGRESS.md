@@ -2,42 +2,36 @@
 
 Resumable log for the discosundays.com → Next.js/Vercel migration. Update after every milestone.
 
-_Last updated: 2026-11-25_
+_Last updated: 2026-11-30_
 
 ## Current state
 
-- Phases done: audit → asset capture → rebuild → native replacements for Shopify-only features → SEO → testing.
-- Last tested build: **27/27 functional checks pass**; visual comparison results are in [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
-- Repository: `OhitsdiscosundaysLLC/discosundays-website`, linked to Vercel project `disco-sundays-website`.
-- Live site: untouched. discosundays.com still serves Shopify. No domain is attached to the Vercel project.
+- **Branches:** all work is on `improvements` and is fast-forwarded into `main` once it is verified on a Vercel preview.
+- **Last verified preview:** `dpl_BMYccTfQvxiXsJmqeAzUUkXJBE5Q`, built by Vercel from `9ca171f`. All 48 functional checks passed on that URL.
+- **Repository:** `OhitsdiscosundaysLLC/discosundays-website`, linked to the Vercel project `disco-sundays-website`.
+- **Live site:** untouched. discosundays.com still serves Shopify, and no domain is attached to the Vercel project.
 
 ## Milestones
 
 | # | Milestone | State |
 |---|---|---|
-| 1 | Audit and URL/feature inventory | Done |
-| 2 | Download all original media and the theme's resized variants | Done (1,295 manifest entries) |
-| 3 | Rebuild all 101 EN/ES URLs from the theme's HTML | Done |
-| 4 | Native cart, variant switching, checkout handoff, search, forms | Done, tested |
-| 5 | Native Reputon Google reviews carousel and Judge.me reviews | Done, tested |
-| 6 | PifyApp form height, policy page styles, empty-cart state | Done, tested |
-| 7 | Judge.me v3 stylesheets and width-based size classes | Done, tested (2026-11-25) |
-| 8 | Shop Pay Installments banner via Shopify's public component | Done, tested (2026-11-25) |
-| 9 | Printful "Estimated delivery" line rebuilt natively | Done, tested (2026-11-25) |
-| 10 | Docs: inventories, blockers, test report, deployment and domain guides | Done |
-| 11 | Push code to GitHub | Done (2026-11-25) |
-| 12 | Import site data (content + media) into the repo | Done: commit `9a6f75d`, bundle SHA-256 verified |
-| 13 | Vercel deployment built from GitHub, tested | Done: `dpl_B3ymognsjTRLQUmWArWi3DDKh8VN`, 27/27 on the deployed URL |
-| 14 | Domain switch to discosundays.com | **Waiting for your explicit approval** (docs/DOMAIN-MIGRATION.md) |
+| 1–13 | Audit, asset capture, rebuild of all EN/ES URLs, native cart/search/reviews, GitHub + Vercel | Done (2026-11-25), see git history |
+| 14 | Square booking: every bookable service linked to its exact Square service | Done. Mapping in docs/SQUARE_BOOKING.md; 7 services have no Square counterpart (listed there) |
+| 15 | Elfsight removed: team gallery, YouTube feed, EPK form, remote-mixing form rebuilt natively (EN+ES); disabled home widget removed | Done, tested |
+| 16 | Resend email for all forms (contact, review, EPK, remote mixing), with server-side key only | Code done and tested for validation, spam protection and error handling. A real delivery test runs on production (the key is Production-only) |
+| 17 | Performance: GIF→video, WebP/AVIF images, lazy loading, self-hosted jQuery/fonts, CLS fixes | Done. Lighthouse results in docs/TEST-REPORT.md |
+| 18 | Completion audit (pages × features, EN/ES) | Done: docs/COMPLETION_AUDIT.md |
+| 19 | Domain switch to discosundays.com | **Waiting for your explicit approval** (docs/DOMAIN-MIGRATION.md) |
 
 ## Exact next action
 
-1. Owner: add the Resend variables (docs/ENVIRONMENT.md) so form submissions are delivered.
-2. Owner: review the deployment at https://disco-sundays-website.vercel.app (log in to Vercel).
-3. When you approve going live, follow docs/DOMAIN-MIGRATION.md. Nothing has been changed on discosundays.com.
+1. Owner: review docs/MIGRATION_BLOCKERS.md, which covers Square services without a counterpart, price differences, and verifying a Resend sending domain.
+2. When you approve going live, follow docs/DOMAIN-MIGRATION.md. Nothing has been changed on discosundays.com.
 
 ## How to resume work
 
 - Code and data are all in this repository; `npm install && npm run build && npm start` reproduces the tested site.
-- Tests: `node scripts/functional-test.mjs <url>`, `node scripts/visual-compare.mjs <url> out/`.
-- Re-capture from the live store: **Sync content from Shopify** workflow (only while the domain is still on Shopify).
+- Tests:
+  - `node scripts/functional-test.mjs <url> [vercelShareToken]` runs the 48 checks.
+  - `node scripts/lighthouse.mjs <url> out.json [paths] [share]` runs Lighthouse.
+- Large generated data (media, captured widgets) is imported through `.github/site-data.json` and the **Import site data** workflow.

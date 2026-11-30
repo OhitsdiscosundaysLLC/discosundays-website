@@ -78,3 +78,25 @@ node scripts/functional-test.mjs http://localhost:3000
 node scripts/visual-compare.mjs http://localhost:3000 vt-out
 node scripts/section-compare.mjs http://localhost:3000 /products/recording-session 768
 ```
+
+## 2026-11-30: Square, Elfsight removal, Resend, performance
+
+### Functional checks: 48/48
+
+`scripts/functional-test.mjs` was run on the Vercel preview `dpl_BMYccTfQvxiXsJmqeAzUUkXJBE5Q` (commit `9ca171f`, built by Vercel from GitHub). The new checks cover:
+- Square booking buttons, EN and ES: 1, 2 and 3-hour recording, mixing, mastering, live performance, podcasting/voice-over choice, the unmapped 5-hour note, and the Unlimited membership link;
+- the Shopify cart on rehearsal-space and the hoodie;
+- the Elfsight replacements, EN and ES: a 12-photo team gallery with lightbox, the YouTube list with 56 videos and its player, and the EPK and remote-mixing forms (validation, submission, input kept on failure);
+- no requests to any Elfsight host.
+
+### Lighthouse (performance score; local production build, same machine before/after)
+
+| Page | Mobile before → after | Desktop before → after | Notes |
+|---|---|---|---|
+| Home | 52 → 68 | 74 → 96 | Mobile LCP 101 s → 7.8 s; page weight 20.7 MB → 9.3 MB (hero GIFs now H.264 video) |
+| Team | 45 → 63 | 86 → 88 | CLS 0.28 → 0.008 |
+| Projects | 49 → 57–69 | 84 → 96 | CLS 0.38 → 0.007 (one run in two still shows a 0.26 footer shift while the masonry grid settles) |
+| Recording Session | 58 → 65 | 93 → 93 | |
+| Services | 63 → 63 | 91 → 91 | |
+
+Mobile scores are limited by the theme's own render-blocking CSS and the large photo galleries that remain (FCP about 2.6–3.2 s on simulated slow 4G).
