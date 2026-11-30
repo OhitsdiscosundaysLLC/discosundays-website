@@ -160,8 +160,8 @@ ok('Square: Unlimited membership link opens the Unlimited membership service', m
 // merchandise still uses the Shopify cart
 await sqPage.goto(BASE + '/products/unisex-disco-sundays-hoodie', { waitUntil: 'load' });
 await sqPage.waitForTimeout(1500);
-const hoodie = await sqPage.evaluate(() => ({ text: document.querySelector('product-form button[name="add"]')?.textContent?.trim(), sq: document.querySelector('product-form button[name="add"]')?.dataset.dsSquare || '' }));
-await Promise.all([sqPage.waitForURL(/\/cart$/, { timeout: 15000 }).catch(() => {}), sqPage.evaluate(() => document.querySelector('product-form button[name="add"]')?.click())]);
+const hoodie = await sqPage.evaluate(() => ({ text: document.querySelector('product-form button[name="add"], #add-to-cart')?.textContent?.trim(), sq: document.querySelector('product-form button[name="add"], #add-to-cart')?.dataset.dsSquare || '' }));
+await Promise.all([sqPage.waitForURL(/\/cart$/, { timeout: 15000 }).catch(() => {}), sqPage.evaluate(() => document.querySelector('product-form button[name="add"], #add-to-cart')?.click())]);
 ok('Merch (hoodie) still adds to the Shopify cart', !hoodie.sq && /\/cart$/.test(new URL(sqPage.url()).pathname), hoodie.text + ' → ' + sqPage.url());
 await sqPage.close();
 
@@ -169,7 +169,7 @@ await sqPage.close();
 for (const lang of ['', '/es']) {
   const ep = await ctx.newPage();
   const elfReq = [];
-  ep.on('request', (r) => { if (/elfsight/i.test(r.url())) elfReq.push(r.url()); });
+  ep.on('request', (r) => { if (/elfsight(cdn)?\.com|elfsight\.io/i.test(new URL(r.url()).host)) elfReq.push(r.url()); });
   await ep.goto(BASE + lang + '/pages/team', { waitUntil: 'load' });
   const team = await ep.evaluate(() => ({ items: document.querySelectorAll('.ds-elfsight [data-ds-lightbox]').length, broken: [...document.querySelectorAll('.ds-elfsight img')].filter((i) => i.complete && i.naturalWidth === 0).length, first: document.querySelector('.ds-elfsight .eapp-photo-gallery-info-title')?.textContent }));
   await ep.evaluate(() => document.querySelector('.ds-elfsight [data-ds-lightbox]')?.click());
