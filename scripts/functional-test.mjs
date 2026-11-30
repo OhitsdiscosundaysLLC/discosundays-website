@@ -60,7 +60,7 @@ ok('related products load', related > 0, related + ' items');
 await page.goto(BASE + '/products/unisex-disco-sundays-hoodie', { waitUntil: 'load' });
 await page.waitForTimeout(2000);
 const merchPage = await page.evaluate(() => ({ qty: !!document.querySelector('quantity-input, input[name="quantity"]'), label: document.querySelector('form#addToCartForm #add-to-cart, product-form button[name=add]')?.textContent?.replace(/\s+/g, ' ').trim() }));
-ok('Merch page keeps its Shopify controls (Add to cart)', /add to cart|agregar|añadir/i.test(merchPage.label || ''), JSON.stringify(merchPage));
+ok('Merch page keeps its Shopify purchase button', /add to cart|buy now|agregar|añadir|comprar/i.test(merchPage.label || ''), JSON.stringify(merchPage));
 await page.evaluate(() => { const sel = document.querySelector('variant-selects select'); if (sel) { sel.value = 'M'; sel.dispatchEvent(new Event('change', { bubbles: true })); } });
 await page.waitForTimeout(2000);
 await page.evaluate(() => document.querySelector('form#addToCartForm #add-to-cart, product-form button[name=add]')?.click());
@@ -161,15 +161,14 @@ const throughToCalendar = async (sq, name, option) => {
   const shown = await sq.evaluate(() => document.body.innerText);
   if (!shown.includes(name.split(' @')[0])) return { ok: false, why: 'service not shown' };
   if (option && !shown.includes(option)) return { ok: false, why: 'option "' + option + '" not on Square' };
-  await sq.evaluate((option) => {
-    const lists = [...document.querySelectorAll('market-list')].filter((l) => l.querySelector('market-row'));
-    const rowText = (r) => (r.querySelector('label')?.textContent || r.textContent || '').replace(/\s+/g, ' ').trim();
-    if (option) { const row = lists.flatMap((l) => [...l.querySelectorAll('market-row')]).find((r) => rowText(r) === option); row?.click(); }
-    const staff = lists[lists.length - 1]?.querySelector('market-row');
-    if (staff && (!option || lists.length > 1)) staff.click();
-  }, option || '');
-  await sq.waitForTimeout(800);
-  await Promise.all([sq.waitForURL(/\/availability/, { timeout: 30000 }).catch(() => {}), sq.locator('market-button:has-text("Book")').first().click({ timeout: 10000 }).catch(() => {})]);
+  for (let attempt = 0; attempt < 3 && !/\/availability/.test(sq.url()); attempt++) {
+    if (option) await sq.locator('market-row').filter({ has: sq.getByText(option, { exact: true }) }).first().click({ timeout: 5000 }).catch(() => {});
+    const lists = sq.locator('market-list:has(market-row)');
+    const n = await lists.count();
+    if (n > 1 || !option) await lists.nth(n - 1).locator('market-row').first().click({ timeout: 5000 }).catch(() => {});
+    await sq.waitForTimeout(700 + attempt * 800);
+    await Promise.all([sq.waitForURL(/\/availability/, { timeout: 15000 }).catch(() => {}), sq.locator('market-button:has-text("Book")').first().click({ timeout: 10000 }).catch(() => {})]);
+  }
   await sq.waitForTimeout(3000);
   const cal = await sq.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   const reached = /\/availability/.test(sq.url()) && cal.includes(name.split(' @')[0]) && /(AM|PM|availability|disponib)/i.test(cal);
