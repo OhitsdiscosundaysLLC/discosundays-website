@@ -8,6 +8,9 @@ let replacer: ((html: string) => string) | null = null;
 function build(): (html: string) => string {
   const file = path.join(process.cwd(), 'content', 'media-map.json');
   const map: Record<string, string> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  // Self-hosted copies of CDN scripts and Google Fonts (scripts/vendor-thirdparty.mjs)
+  const vfile = path.join(process.cwd(), 'content', 'vendor-map.json');
+  if (fs.existsSync(vfile)) Object.assign(map, JSON.parse(fs.readFileSync(vfile, 'utf8')));
   const videos = map as unknown as Record<string, { mp4: string; poster: string }>;
   const keys = Object.keys(map).filter((k) => !k.startsWith('gifvideo:')).sort((a, b) => b.length - a.length);
   const re = keys.length ? new RegExp(keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g') : null;
