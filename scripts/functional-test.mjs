@@ -212,7 +212,20 @@ for (const [dev, dctx] of devicesToTest) {
     const stayed = pg.url() === here && !pg.isClosed();
     let journey = { ok: false, why: 'no new tab' };
     let opened = '';
-    if (sq) { await sq.waitForLoadState('domcontentloaded').catch(() => {}); opened = sq.url(); journey = sq.url() === url ? await throughToCalendar(sq, name, option) : { ok: false, why: 'opened ' + sq.url() }; await sq.close(); }
+    if (sq) {
+      await sq.waitForLoadState('domcontentloaded').catch(() => {});
+      opened = sq.url();
+      await sq.close();
+      // Square keeps earlier choices for the same service in the browser profile; continue the booking from the
+      // opened URL in a fresh profile, the way a new customer arrives.
+      if (opened === url) {
+        const fresh = await b.newContext(dev === 'mobile' ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
+        const fp = await fresh.newPage();
+        await fp.goto(opened, { waitUntil: 'load', timeout: 60000 }).catch(() => {});
+        journey = await throughToCalendar(fp, name, option);
+        await fresh.close();
+      } else journey = { ok: false, why: 'opened ' + opened };
+    }
     const pageOk = /book|reservar/i.test(info.label || '') && !info.qty && !info.terms && !info.ship && info.tap >= 40 && info.overflow <= 30 && (choice == null ? /new tab|nueva/i.test(info.aria) : info.target === '_blank' && /noopener/.test(info.rel)) && (!option || info.hint.includes(option));
     ok(`Square ${dev}: ${path}${variant ? ' [' + variant + ']' : ''} → ${name}${option ? ' ("' + option + '")' : ''}`, !!sq && opened === url && stayed && pageOk && journey.ok,
       `${info.label} → new tab ${opened.replace(/^https:\/\/book\.squareup\.com\/appointments\//, '')}; website tab kept: ${stayed}; ${journey.why}${pageOk ? '' : ' | page: ' + JSON.stringify(info)}`);
