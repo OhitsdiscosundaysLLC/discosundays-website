@@ -56,11 +56,23 @@ function shopifyPathFor(slug: string[] | undefined, lang: Lang): string {
   return p;
 }
 
+// Fixes for defects that are also on the live Shopify theme (found by scripts/site-audit.mjs):
+// - predictive-search.js extends SearchForm, but the theme never loaded search-form.js ("SearchForm is not defined")
+// - the "Text Us" booking contact links to a relative URL "833-559-7876" instead of the number
+// - pagination "page 1" links and the cart's Shopify sign-in link point at URLs that only exist on Shopify
+function fixThemeDefects(html: string): string {
+  return html
+    .replace(/<script src="\/theme\/predictive-search\.js"/g, '<script src="/theme/search-form.js" defer="defer"></script><script src="/theme/predictive-search.js"')
+    .replace(/href="833-559-7876"/g, 'href="sms:+18335597876"')
+    .replace(/href="\/customer_authentication\/redirect[^"]*"/g, 'href="/account/login"')
+    .replace(/href="((?:\/es)?\/blogs\/news)\?page=1"/g, 'href="$1"');
+}
+
 const cache = new Map<string, PageContent>();
 function load(file: string): PageContent {
   if (!cache.has(file)) {
     const page = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', file.replace(/^content\//, '')), 'utf8')) as PageContent;
-    page.html = fixSquareLinks(optimizeHtml(page.html));
+    page.html = fixThemeDefects(fixSquareLinks(optimizeHtml(page.html)));
     cache.set(file, page);
   }
   return cache.get(file)!;
