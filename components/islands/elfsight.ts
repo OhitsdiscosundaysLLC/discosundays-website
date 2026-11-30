@@ -9,20 +9,8 @@ type Data = {
   form?: { kind: string; successTitle: string; successText: string; fields: { type: string; label: string; required: boolean; options: string[] }[] };
 };
 
-const STYLE = `
-.ds-modal{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:48px 16px}
-.ds-modal img{max-width:min(100%,1400px);max-height:calc(100vh - 160px);object-fit:contain}
-.ds-modal .ds-modal-frame{width:min(100%,1100px);aspect-ratio:16/9;background:#000}
-.ds-modal .ds-modal-frame iframe{width:100%;height:100%;border:0}
-.ds-modal-cap{color:#fff;text-align:center;margin-top:14px;font:15px/1.4 inherit}
-.ds-modal-cap b{display:block;font-size:17px}
-.ds-modal button{position:absolute;background:none;border:0;color:#fff;cursor:pointer;font-size:40px;line-height:1;padding:8px 14px}
-.ds-modal .ds-x{top:8px;right:8px}.ds-modal .ds-prev{left:4px;top:50%;transform:translateY(-50%)}.ds-modal .ds-next{right:4px;top:50%;transform:translateY(-50%)}
-.ds-elf-msg{margin:12px 0;padding:12px 14px;border-radius:6px;font-size:15px}
-.ds-elf-msg.err{background:#fdecec;color:#9b1c1c}.ds-elf-msg.ok{background:#e9f8ee;color:#14532d}
-.ds-elf-select{width:100%;padding:12px;border:1px solid rgba(0,0,0,.2);border-radius:4px;font:inherit;background:#fff}
-.ds-elf-success{text-align:center;padding:40px 16px}.ds-elf-success h3{font-size:24px;margin:0 0 10px}
-`;
+// Styles for the native widgets live in app/islands.css so they apply at first paint (no layout shift).
+
 
 function modal(content: HTMLElement, onKey?: (e: KeyboardEvent) => void) {
   const m = document.createElement('div');
@@ -217,9 +205,6 @@ function forms(root: HTMLElement, data: Data, lang: string) {
 export function bindElfsight(lang: string): () => void {
   const roots = Array.from(document.querySelectorAll<HTMLElement>('.ds-elfsight'));
   if (!roots.length) return () => {};
-  if (!document.getElementById('ds-elfsight-style')) {
-    const st = document.createElement('style'); st.id = 'ds-elfsight-style'; st.textContent = STYLE; document.head.append(st);
-  }
   const offs = roots.map((root) => {
     let data: Data;
     try { data = JSON.parse(root.querySelector('script.ds-elfsight-data')?.textContent || '{}'); } catch { return () => {}; }
