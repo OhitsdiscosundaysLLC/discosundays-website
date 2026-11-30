@@ -1,5 +1,5 @@
 {
-  "label": "Elfsight replacements, optimized media and team originals (tested 2026-11-29, 48/48)",
-  "url": "https://sb-7kumeq5fie0c.vercel.run/improvements-data.tgz",
-  "sha256": "733f37ccc1aaf4e5dea189eae7f6d79b09a2b31beb4c02973313f6b3f784ed89"
+  "label": "self-hosted CDN scripts and Google Fonts (tested 2026-11-29, 48/48)",
+  "url": "https://sb-7kumeq5fie0c.vercel.run/vendor-ext.tgz",
+  "sha256": "6f965fa724aa717fb35b21f66fcbc9b17bf8f3644bbd8e02b593f2da57f88aa4"
 }
