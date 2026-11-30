@@ -226,7 +226,7 @@ const sqPage = await ctx.newPage();
 for (const lang of ['', '/es']) {
   await go(sqPage, BASE + lang + '/pages/shop');
   await sqPage.waitForTimeout(2500);
-  const qa = await sqPage.evaluate(() => [...document.querySelectorAll('.quick-add button[name="add"][type="submit"]')].map((b) => (b.querySelector('span')?.textContent || b.textContent || '').trim() + ' => ' + (b.dataset.dsSquare || '').split('/services/')[1]));
+  const qa = await sqPage.evaluate(() => [...document.querySelectorAll('.quick-add button[name="add"]')].filter((b) => !b.closest('modal-opener')).map((b) => (b.querySelector('span')?.textContent || b.textContent || '').trim() + ' => ' + (b.dataset.dsSquare || '').split('/services/')[1]));
   const okQa = qa.length >= 2 && qa.every((x) => /book now|reservar/i.test(x)) && qa.some((x) => x.endsWith('VBPMKUXNZJZY4KZENS2PCDKR')) && qa.some((x) => x.endsWith('4KETI3UTKIT76B7Q33UFEKCB'));
   const here = sqPage.url();
   const [t1] = await Promise.all([ctx.waitForEvent('page', { timeout: 20000 }).catch(() => null), sqPage.evaluate(() => [...document.querySelectorAll('.quick-add button[name="add"]')].find((b) => /VBPMKUXN/.test(b.dataset.dsSquare || ''))?.click())]);
