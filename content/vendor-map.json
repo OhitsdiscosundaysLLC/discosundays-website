@@ -1,0 +1,10 @@
+{
+ "https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js": "/vendor/ext/jquery-3.2.1.min.js",
+ "https://code.jquery.com/ui/1.12.1/jquery-ui.js": "/vendor/ext/jquery-ui-1.12.1.min.js",
+ "https://cdnjs.cloudflare.com/ajax/libs/masonry/4.2.2/masonry.pkgd.min.js": "/vendor/ext/masonry-4.2.2.pkgd.min.js",
+ "https://cdnjs.cloudflare.com/ajax/libs/jquery.imagesloaded/4.1.4/imagesloaded.min.js": "/vendor/ext/imagesloaded-4.1.4.min.js",
+ "https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap": "/vendor/ext/fonts-roboto.css",
+ "https://fonts.googleapis.com/css?family=Roboto:400,500,700&amp;display=swap": "/vendor/ext/fonts-roboto.css",
+ "https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900&display=swap": "/vendor/ext/fonts-poppins.css",
+ "https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900&amp;display=swap": "/vendor/ext/fonts-poppins.css"
+}
