@@ -17,6 +17,22 @@ const map = fs.existsSync(MAP_FILE) ? JSON.parse(fs.readFileSync(MAP_FILE, 'utf8
 let ffmpeg = null;
 try { ffmpeg = (await import('ffmpeg-static')).default; } catch { console.log('ffmpeg-static not installed: videos skipped'); }
 
+// 0. Very large animated GIFs used as slide backgrounds -> looping MP4 + poster (same animation, a fraction of the bytes).
+//    lib/media.ts swaps the slide markup for a muted, looping, inline <video> when an entry exists.
+const GIF_VIDEO_MIN = 8e6;
+async function gifToVideo(url, src) {
+  if (!ffmpeg) return null;
+  const rel = decodeURIComponent(url);
+  const mp4Rel = path.join('/opt', rel.replace(/\.gif$/i, '.mp4'));
+  const posterRel = path.join('/opt', rel.replace(/\.gif$/i, '.poster.jpg'));
+  const mp4 = path.join(ROOT, 'public', mp4Rel), poster = path.join(ROOT, 'public', posterRel);
+  fs.mkdirSync(path.dirname(mp4), { recursive: true });
+  if (!fs.existsSync(mp4)) execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', src, '-movflags', '+faststart', '-pix_fmt', 'yuv420p',
+    '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-an', mp4]);
+  if (!fs.existsSync(poster)) execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', src, '-frames:v', '1', '-q:v', '3', poster]);
+  return { mp4: encodeURI(mp4Rel.split(path.sep).join('/')), poster: encodeURI(posterRel.split(path.sep).join('/')) };
+}
+
 // 1. every /shop/ media URL referenced by the pages, widgets and recommendation snippets
 const urls = new Set();
 const scan = (txt) => { for (const m of txt.matchAll(/\/shop\/[^"'\s)\\,]+?\.(?:png|jpe?g|gif|mp4)/gi)) urls.add(m[0]); };
@@ -35,6 +51,9 @@ for (const url of [...urls].sort()) {
   const kind = ext === '.gif' ? 'gif' : ext === '.mp4' ? 'video' : 'photo';
   const min = { photo: 150e3, gif: 300e3, video: 15e6 }[kind];
   if (size < min) continue;
+  if (kind === 'gif' && size >= GIF_VIDEO_MIN) {
+    try { const v = await gifToVideo(url, src); if (v) { map['gifvideo:' + url] = v; stats.gif[0]++; stats.gif[1] += size; stats.gif[2] += fs.statSync(path.join(ROOT, 'public', decodeURI(v.mp4))).size; } } catch (e) { console.log('gif->mp4 failed', url, String(e).slice(0, 120)); }
+  }
   if (done.has(src)) { if (done.get(src)) map[url] = done.get(src); continue; }
   const outRel = kind === 'video' ? path.join('/opt', rel) : path.join('/opt', rel + '.webp');
   const out = path.join(ROOT, 'public', outRel);

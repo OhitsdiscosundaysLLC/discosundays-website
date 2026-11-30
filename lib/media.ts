@@ -8,10 +8,23 @@ let replacer: ((html: string) => string) | null = null;
 function build(): (html: string) => string {
   const file = path.join(process.cwd(), 'content', 'media-map.json');
   const map: Record<string, string> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-  const keys = Object.keys(map).sort((a, b) => b.length - a.length);
-  if (!keys.length) return (h) => h;
-  const re = new RegExp(keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
-  return (h) => h.replace(re, (m) => map[m] ?? m);
+  const videos = map as unknown as Record<string, { mp4: string; poster: string }>;
+  const keys = Object.keys(map).filter((k) => !k.startsWith('gifvideo:')).sort((a, b) => b.length - a.length);
+  const re = keys.length ? new RegExp(keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g') : null;
+  // Theme hero slides: <div class="slide-bg" data-src="X.gif"><img src="Y.gif" alt="bg"></div>. When X has a video
+  // rendition, show it as a muted looping inline video covering the slide (one small download instead of two big GIFs).
+  const slide = /<div class="slide-bg" data-src="([^"]+\.gif)">\s*<img src="[^"]+\.gif"([^>]*)>\s*<\/div>/gi;
+  return (h) => {
+    h = h.replace(slide, (m, gif: string, imgAttrs: string) => {
+      const v = videos['gifvideo:' + gif];
+      if (!v) return m;
+      const alt = /alt="([^"]*)"/.exec(imgAttrs)?.[1] ?? '';
+      return `<div class="slide-bg" data-src="${v.poster}" style="background-image:url('${v.poster}');background-size:cover;background-position:center;overflow:hidden">` +
+        `<video class="ds-slide-video" autoplay muted loop playsinline preload="auto" poster="${v.poster}" aria-label="${alt}" ` +
+        `style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><source src="${v.mp4}" type="video/mp4"></video></div>`;
+    });
+    return re ? h.replace(re, (m) => map[m] ?? m) : h;
+  };
 }
 
 const EAGER_IMAGES = 6; // header logo and the first visible images load immediately
