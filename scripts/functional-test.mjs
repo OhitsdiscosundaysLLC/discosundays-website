@@ -56,11 +56,16 @@ ok('Judge.me reviews visible on product', reviewsShown > 200, reviewsShown + 'px
 await page.evaluate(async () => { document.querySelector('product-recommendations')?.scrollIntoView(); await new Promise((r) => setTimeout(r, 2500)); });
 const related = await page.evaluate(() => document.querySelectorAll('product-recommendations .grid__item, product-recommendations li').length);
 ok('related products load', related > 0, related + ' items');
+// Cart flow on a service that is not in Square (Rehearsal Space keeps the Shopify cart; Recording Session books on Square)
+await page.goto(BASE + '/products/rehearsal-space', { waitUntil: 'load' });
+await page.waitForTimeout(2000);
+await page.evaluate(() => { const r = document.querySelectorAll('variant-radios input[type=radio]')[1]; if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } });
+await page.waitForTimeout(2000);
 await page.evaluate(() => { const f = document.querySelector('product-form form'); const btn = f?.querySelector('button[name=add],[type=submit]'); btn ? btn.click() : f?.requestSubmit(); });
 await page.waitForTimeout(3500);
 ok('add to cart navigates to /cart', /\/cart$/.test(new URL(page.url()).pathname), page.url());
 const cartTxt = await page.evaluate(() => document.querySelector('#ds-cart')?.innerText || '');
-ok('cart shows the added item', /Recording Session/.test(cartTxt) && /\$120\.00/.test(cartTxt), cartTxt.replace(/\s+/g, ' ').slice(0, 120));
+ok('cart shows the added item', /Rehearsal Space/.test(cartTxt) && /\$100\.00/.test(cartTxt), cartTxt.replace(/\s+/g, ' ').slice(0, 120));
 const cartJson = await page.evaluate(async () => (await fetch('/cart.js')).json());
 ok('/cart.js reflects cart', cartJson.item_count === 1, 'items ' + cartJson.item_count);
 await page.route('**/disco-sundays.myshopify.com/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
