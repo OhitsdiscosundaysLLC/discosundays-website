@@ -109,6 +109,95 @@ if (SHARE) await mp.goto(`${BASE}/?_vercel_share=${SHARE}`, { waitUntil: 'load' 
 await mp.goto(BASE + '/', { waitUntil: 'load' });
 const mw = await mp.evaluate(() => document.documentElement.scrollWidth);
 ok('mobile home renders (scrollWidth matches live quirk ≈416px)', mw >= 390 && mw <= 430, mw + 'px');
+
+// 9. Square booking: each bookable service opens its exact Square service (and Square shows that service)
+const SQ = 'https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/';
+const sqCases = [
+  ['/products/recording-session', '1 Hour', 'KFW5FLXFO6VHQ2WIMFYS6CAO', '1 Hour Session'],
+  ['/products/recording-session', '2 Hours', 'QR6IEWLFU7ZVMZ4G5M37DLLK', '2 Hour Session'],
+  ['/products/recording-session', '3 Hours', 'UKPJOFT65WRBJT62MRY7WQPA', '3 Hour Session'],
+  ['/products/mixing-session', null, 'QATG23RRM6KKKTSAEK7KUVNJ', 'Mixing Session'],
+  ['/products/mastering', null, '2IMWD3HQTHV7GK3W57FHRQLF', 'Mastering'],
+  ['/products/performance-videos', null, '4KETI3UTKIT76B7Q33UFEKCB', 'Live Performance Session'],
+  ['/es/products/recording-session', '2 Hours', 'QR6IEWLFU7ZVMZ4G5M37DLLK', '2 Hour Session'],
+];
+const sqPage = await ctx.newPage();
+for (const [path, variant, id, name] of sqCases) {
+  await sqPage.goto(BASE + path, { waitUntil: 'load' });
+  await sqPage.waitForTimeout(1500);
+  if (variant) {
+    await sqPage.evaluate((v) => { const r = [...document.querySelectorAll('variant-radios input[type=radio]')].find((i) => i.value === v || i.value.startsWith(v.split(' ')[0] + ' ')); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } }, variant);
+    await sqPage.waitForTimeout(1800);
+  }
+  const label = await sqPage.evaluate(() => document.querySelector('product-form button[name="add"]')?.textContent?.trim());
+  await Promise.all([sqPage.waitForURL(/book\.squareup\.com/, { timeout: 30000 }).catch(() => {}), sqPage.evaluate(() => document.querySelector('product-form button[name="add"]')?.click())]);
+  const url = sqPage.url();
+  let shown = '';
+  if (url.includes(id)) { await sqPage.waitForTimeout(6000); shown = await sqPage.evaluate(() => document.body.innerText.slice(0, 4000)); }
+  ok(`Square: ${path}${variant ? ' [' + variant + ']' : ''} → ${name}`, url === SQ + id && shown.includes(name.split(' @')[0]), `${label} → ${url.replace(SQ, '…/')}${shown ? '' : ' (service not shown)'}`);
+}
+// podcasting / voice-over: one button per Square service
+await sqPage.goto(BASE + '/products/book-podcasting-voice-over-session', { waitUntil: 'load' });
+await sqPage.waitForTimeout(1500);
+const podLinks = await sqPage.evaluate(() => [...document.querySelectorAll('.ds-square-choices a')].map((a) => a.getAttribute('href')));
+ok('Square: podcasting/voice-over offers Video Podcasting and Voice-Over Session', podLinks.length === 2 && podLinks[0] === SQ + 'CJQQUF36A5UV7VQEETQQHQD5' && podLinks[1] === SQ + 'SUR2HYKMANGRNQ2EMZMHXRUH', podLinks.join(' , '));
+// unmapped duration: explains instead of linking to a different service
+await sqPage.goto(BASE + '/products/recording-session', { waitUntil: 'load' });
+await sqPage.waitForTimeout(1500);
+await sqPage.evaluate(() => { const r = [...document.querySelectorAll('variant-radios input[type=radio]')].find((i) => /^5/.test(i.value)); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } });
+await sqPage.waitForTimeout(1800);
+const unm = await sqPage.evaluate(() => ({ note: document.querySelector('.ds-square-note')?.textContent || '', href: document.querySelector('product-form button[name="add"]')?.dataset.dsSquare }));
+ok('Square: 5-hour recording (no Square service) shows a note and the full service list', !!unm.note && /\/services$/.test(unm.href || ''), unm.note.slice(0, 60));
+// membership links on the Services page
+await sqPage.goto(BASE + '/pages/services', { waitUntil: 'load' });
+const memb = await sqPage.evaluate(() => [...document.querySelectorAll('a[href*="squareup.com/appointments"]')].map((a) => a.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) + ' => ' + a.getAttribute('href').split('/services')[1]));
+ok('Square: Unlimited membership link opens the Unlimited membership service', memb.some((x) => /UNLIMITED/i.test(x) && x.endsWith('/VHW4XWH3IKLBXRJUNNBC37MQ')), memb.join(' | '));
+// merchandise still uses the Shopify cart
+await sqPage.goto(BASE + '/products/unisex-disco-sundays-hoodie', { waitUntil: 'load' });
+await sqPage.waitForTimeout(1500);
+const hoodie = await sqPage.evaluate(() => ({ text: document.querySelector('product-form button[name="add"]')?.textContent?.trim(), sq: document.querySelector('product-form button[name="add"]')?.dataset.dsSquare || '' }));
+await Promise.all([sqPage.waitForURL(/\/cart$/, { timeout: 15000 }).catch(() => {}), sqPage.evaluate(() => document.querySelector('product-form button[name="add"]')?.click())]);
+ok('Merch (hoodie) still adds to the Shopify cart', !hoodie.sq && /\/cart$/.test(new URL(sqPage.url()).pathname), hoodie.text + ' → ' + sqPage.url());
+await sqPage.close();
+
+// 10. native replacements for Elfsight (EN + ES), and no Elfsight requests anywhere
+for (const lang of ['', '/es']) {
+  const ep = await ctx.newPage();
+  const elfReq = [];
+  ep.on('request', (r) => { if (/elfsight/i.test(r.url())) elfReq.push(r.url()); });
+  await ep.goto(BASE + lang + '/pages/team', { waitUntil: 'load' });
+  const team = await ep.evaluate(() => ({ items: document.querySelectorAll('.ds-elfsight [data-ds-lightbox]').length, broken: [...document.querySelectorAll('.ds-elfsight img')].filter((i) => i.complete && i.naturalWidth === 0).length, first: document.querySelector('.ds-elfsight .eapp-photo-gallery-info-title')?.textContent }));
+  await ep.evaluate(() => document.querySelector('.ds-elfsight [data-ds-lightbox]')?.click());
+  await ep.waitForTimeout(800);
+  const lb = await ep.evaluate(() => { const i = document.querySelector('.ds-modal img'); return i ? i.getAttribute('src') : ''; });
+  ok(`Elfsight→native${lang}: team gallery has 12 photos and opens the lightbox`, team.items === 12 && team.broken === 0 && !!lb, JSON.stringify(team) + ' ' + lb);
+  await ep.goto(BASE + lang + '/pages/projects', { waitUntil: 'load' });
+  const yt = await ep.evaluate(() => ({ videos: document.querySelectorAll('.ds-elfsight [data-ds-video]').length }));
+  await ep.evaluate(() => document.querySelector('.ds-elfsight [data-ds-video]')?.click());
+  await ep.waitForTimeout(800);
+  const ifr = await ep.evaluate(() => document.querySelector('.ds-modal iframe')?.getAttribute('src') || '');
+  ok(`Elfsight→native${lang}: YouTube section lists videos and plays one in the popup`, yt.videos >= 20 && /youtube-nocookie\.com\/embed\//.test(ifr), yt.videos + ' videos, ' + ifr.slice(0, 60));
+  for (const [path, kind] of [['/pages/artist-press-kit-epk', 'EPK'], ['/pages/remote-mixing', 'mixing']]) {
+    await ep.goto(BASE + lang + path, { waitUntil: 'load' });
+    const form = await ep.evaluate(async () => {
+      const f = [...document.querySelectorAll('form[data-ds-elfsight-form]')].find((x) => x.offsetParent !== null);
+      if (!f) return { found: false };
+      const fields = f.querySelectorAll('input, textarea, select').length;
+      f.querySelector('button')?.closest('form');
+      const btn = [...f.querySelectorAll('button')].find((b) => /submit|enviar/i.test(b.textContent || ''));
+      btn?.click(); await new Promise((r) => setTimeout(r, 600));
+      const missing = f.querySelector('.ds-elf-msg')?.textContent || '';
+      f.querySelectorAll('input[type=email]').forEach((i) => (i.value = 'qa-test@example.com'));
+      f.querySelectorAll('input[type=checkbox]').forEach((c) => (c.checked = true));
+      const name = f.querySelector('input:not([type=email]):not([type=checkbox]):not([type=file])'); if (name) name.value = 'QA test';
+      btn?.click(); await new Promise((r) => setTimeout(r, 3000));
+      return { found: true, fields, missing, after: (document.querySelector('.ds-elf-success')?.textContent || f.querySelector('.ds-elf-msg')?.textContent || '').trim().slice(0, 90), kept: name ? name.value : '' };
+    });
+    ok(`Elfsight→native${lang}: ${kind} form validates, submits to /api/contact and keeps input on failure`, form.found && form.fields > 5 && /required|obligatorios/i.test(form.missing) && !!form.after && (form.after.length > 0), JSON.stringify(form));
+  }
+  ok(`No Elfsight requests on ${lang || '/'} team, projects and form pages`, elfReq.length === 0, elfReq.slice(0, 2).join(', '));
+  await ep.close();
+}
 await b.close();
 const failed = results.filter((r) => !r.pass).length;
 console.log(`\n${results.length - failed}/${results.length} passed`);

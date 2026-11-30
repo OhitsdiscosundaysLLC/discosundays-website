@@ -3,12 +3,17 @@
 // - choosing options updates price, availability, the hidden variant id and ?variant= in the URL
 // - "Add to cart" stores the line and opens /cart (what Shopify does when the theme has no cart drawer)
 import { addLine, money, productByHandle, type ShopifyVariant } from '@/lib/cart';
+import { bookingFor, squareServiceUrl, SQUARE_BOOKING_BASE } from '@/lib/square';
 
 export function bindProductForms(lang: string): () => void {
   const offs: (() => void)[] = [];
   const m = location.pathname.match(/\/products\/([^/?#]+)/);
   const product = m ? productByHandle(decodeURIComponent(m[1])) : null;
   const prefix = lang === 'es' ? '/es' : '';
+  const handle = m ? decodeURIComponent(m[1]) : '';
+  const T = lang === 'es'
+    ? { book: 'Reservar ahora', bookX: (n: string) => `Reservar: ${n}`, choose: 'Elegir una sesión en Square', note: 'Esta duración todavía no se puede reservar en línea. Elige otra sesión en Square o escríbenos a ohitsdiscosundays@gmail.com.' }
+    : { book: 'Book now', bookX: (n: string) => `Book ${n}`, choose: 'Choose a session on Square', note: 'This length isn’t bookable online yet. Choose another session on Square or email ohitsdiscosundays@gmail.com.' };
 
   const selected = (): ShopifyVariant | undefined => {
     if (!product) return;
@@ -21,6 +26,40 @@ export function bindProductForms(lang: string): () => void {
     });
     if (!values.length) return;
     return product.variants.find((v) => [v.option1, v.option2, v.option3].filter((x) => x != null).every((o, i) => o === values[i]));
+  };
+
+  // Spanish pages show translated option labels, so fall back to the variant id in the form.
+  const current = (): ShopifyVariant | undefined => {
+    const byOptions = selected();
+    if (byOptions) return byOptions;
+    const id = Number(document.querySelector<HTMLInputElement>('product-form input[name="id"]')?.value);
+    return product?.variants.find((v) => v.id === id) || product?.variants[0];
+  };
+
+  // Square booking: bookable services book their exact Square service instead of being added to the cart.
+  const renderBooking = (v?: ShopifyVariant) => {
+    const b = bookingFor(handle, v?.title ?? v?.option1 ?? undefined);
+    if (!b) return;
+    document.querySelectorAll<HTMLButtonElement>('product-form button[name="add"]').forEach((btn) => {
+      const holder = btn.parentElement!;
+      const label = btn.querySelector('span') || btn;
+      const single = b.services.length === 1 ? squareServiceUrl(b.services[0].id) : '';
+      btn.dataset.dsSquare = single || (b.unmappedVariant ? SQUARE_BOOKING_BASE : '');
+      label.textContent = b.unmappedVariant ? T.choose : T.book;
+      btn.disabled = false;
+      btn.removeAttribute('aria-disabled');
+      let box = holder.querySelector<HTMLElement>('.ds-square-choices');
+      if (b.services.length > 1) {
+        if (!box) { box = document.createElement('div'); box.className = 'ds-square-choices'; btn.after(box); }
+        box.innerHTML = b.services.map((sv) => `<a class="button button--full-width button--secondary" style="margin-top:10px" href="${squareServiceUrl(sv.id)}">${T.bookX(sv.name)}</a>`).join('');
+        btn.hidden = true;
+      } else { box?.remove(); btn.hidden = false; }
+      let note = holder.querySelector<HTMLElement>('.ds-square-note');
+      if (b.unmappedVariant) {
+        if (!note) { note = document.createElement('p'); note.className = 'ds-square-note'; note.style.cssText = 'margin:10px 0 0;font-size:14px;opacity:.85'; holder.append(note); }
+        note.textContent = T.note;
+      } else note?.remove();
+    });
   };
 
   const apply = (v: ShopifyVariant) => {
@@ -36,12 +75,15 @@ export function bindProductForms(lang: string): () => void {
     const u = new URL(location.href);
     u.searchParams.set('variant', String(v.id));
     history.replaceState(history.state, '', u.toString());
+    renderBooking(v);
+    setTimeout(() => renderBooking(v), 400);
+    setTimeout(() => renderBooking(v), 1500);
   };
 
   const onChange = (e: Event) => {
     const t = e.target as Element;
     if (!t.closest('variant-radios, variant-selects, product-info fieldset')) return;
-    setTimeout(() => { const v = selected(); if (v) apply(v); }, 0);
+    setTimeout(() => { const v = current(); if (v) apply(v); }, 0);
   };
   document.addEventListener('change', onChange, true);
   offs.push(() => document.removeEventListener('change', onChange, true));
@@ -51,6 +93,8 @@ export function bindProductForms(lang: string): () => void {
     if (!(form instanceof HTMLFormElement) || !/\/cart\/add/.test(form.getAttribute('action') || '') || !form.closest('product-form')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    const sq = form.closest('product-form')?.querySelector<HTMLButtonElement>('button[name="add"]')?.dataset.dsSquare;
+    if (sq) { location.href = sq; return; }
     const fd = new FormData(form);
     const id = Number(fd.get('id')) || selected()?.id;
     if (!id) return;
@@ -66,6 +110,7 @@ export function bindProductForms(lang: string): () => void {
   // The theme keeps the button aria-disabled while third-party booking widgets load; clicking it must still add.
   const onClick = (e: Event) => {
     const b = (e.target as Element).closest?.('product-form button[name="add"]') as HTMLButtonElement | null;
+    if (b?.dataset.dsSquare) { e.preventDefault(); e.stopImmediatePropagation(); location.href = b.dataset.dsSquare; return; }
     if (!b || b.disabled) return;
     const form = b.closest('form') || (b.form as HTMLFormElement | null);
     if (form) { e.preventDefault(); e.stopImmediatePropagation(); form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
@@ -77,5 +122,6 @@ export function bindProductForms(lang: string): () => void {
   const qv = Number(new URLSearchParams(location.search).get('variant'));
   const initial = product?.variants.find((v) => v.id === qv);
   if (initial) apply(initial);
+  else renderBooking(current());
   return () => offs.forEach((o) => o());
 }

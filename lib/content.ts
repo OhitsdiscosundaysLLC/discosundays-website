@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import routes from '@/content/routes.json';
 import { optimizeHtml } from './media';
+import { fixSquareLinks } from './square';
 
 export type PageContent = {
   path: string;
@@ -59,7 +60,7 @@ const cache = new Map<string, PageContent>();
 function load(file: string): PageContent {
   if (!cache.has(file)) {
     const page = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', file.replace(/^content\//, '')), 'utf8')) as PageContent;
-    page.html = optimizeHtml(page.html);
+    page.html = fixSquareLinks(optimizeHtml(page.html));
     cache.set(file, page);
   }
   return cache.get(file)!;
