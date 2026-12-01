@@ -1,5 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { BookingConfig } from '@/lib/square';
 import { api, Modal, useLoad, useToast } from './ui';
 
 type Use = { path: string; section: string; text: string; where: string; lang: string };
@@ -18,7 +19,7 @@ export default function LinkManager({ perms }: { perms: string[] }) {
     <>
       <div className="top"><div><h1>Link Manager</h1><div className="sub">Every link and button on the website: Square booking, membership checkout, Shopify, maps, social, navigation, footer, internal and external.</div></div>
         <a className="btn" href="/admin/services">Square booking per service →</a></div>
-      <div className="note" style={{ marginBottom: 12 }}>Service “Book now” buttons on service pages, Shop cards and pop-ups take their Square page from <a href="/admin/services">Services &amp; Shop</a>, so changing a service there updates all of them. Links written into page content (e.g. the Services page membership buttons, footer, menus) are listed here.</div>
+      <SquareBooking perms={perms} />
       <div className="card" style={{ marginBottom: 12 }}><div className="row">
         <input className="grow" style={{ maxWidth: 320 }} placeholder="Search links or button text" value={qs} onChange={(e) => setQs(e.target.value)} />
         <select value={cat} onChange={(e) => setCat(e.target.value)} style={{ width: 240 }}><option value="all">All kinds of link</option>{cats.map((c) => <option key={c}>{c}</option>)}</select>
@@ -72,5 +73,44 @@ function LinkDetails({ row, perms, onClose, onDone, toast }: { row: Row; perms: 
         </div>
       </> : <p className="note">Your role can view links; an admin changes them.</p>}
     </Modal>
+  );
+}
+
+type Cat = { site: string; id: string; name: string; price: string; url: string };
+/** The Square service behind every "Book now" button: change a URL here and every button for that service follows. */
+function SquareBooking({ perms }: { perms: string[] }) {
+  const { data, error, reload } = useLoad<{ config: BookingConfig; catalog: { capturedAt: string | null; services: Cat[] }; products: { handle: string; title: string }[] }>('/api/admin/services');
+  const toast = useToast();
+  const [cfg, setCfg] = useState<BookingConfig | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [test, setTest] = useState<Record<string, string>>({});
+  useEffect(() => { if (data) { setCfg(structuredClone(data.config)); setDirty(false); } }, [data]);
+  const canEdit = perms.includes('booking.edit');
+  if (error) return <p className="err">{error}</p>;
+  if (!data || !cfg) return <div className="card" style={{ marginBottom: 12 }}>Loading Square booking links…</div>;
+  const title = (h: string) => data.products.find((p) => p.handle === h)?.title || h;
+  const usedBy = (key: string) => Object.entries(cfg.rules).flatMap(([h, r]) => {
+    if (r.kind === 'all') return (typeof r.target === 'string' ? r.target : r.target.service) === key ? [title(h)] : [];
+    if (r.kind === 'choices') return r.services.includes(key) ? [title(h)] : [];
+    const v = Object.entries(r.variants).filter(([, t]) => (typeof t === 'string' ? t : t.service) === key).map(([n]) => n);
+    return v.length ? [`${title(h)} (${v.join(', ')})`] : [];
+  });
+  const catOf = (url: string) => data.catalog.services.find((c) => url.endsWith('/' + c.id) && url.includes(`/appointments/${c.site}/`));
+  return (
+    <div className="card" style={{ marginBottom: 12 }}>
+      <div className="row" style={{ justifyContent: 'space-between' }}><div><h2 style={{ margin: 0 }}>Square booking buttons</h2>
+        <div className="sub">Every “Book now” button on service pages, Shop cards and pop-ups (English and Spanish) opens the Square service below. Change a URL once and every button for that service follows. Which length/option opens which service is set in <a href="/admin/services">Services &amp; Shop</a>.{data.catalog.capturedAt ? ` Square services last checked ${new Date(data.catalog.capturedAt).toLocaleDateString()}.` : ''}</div></div>
+        {canEdit && <button className="btn pri" disabled={!dirty} onClick={async () => { try { await api('/api/admin/services', { body: { action: 'save', config: cfg } }); toast('Saved: every button for these services now opens the new Square page.'); reload(); } catch (e) { toast((e as Error).message, true); } }}>Save Square links</button>}</div>
+      <table className="t" style={{ marginTop: 8 }}><thead><tr><th>Square service</th><th>Square booking URL</th><th>Used by</th><th>Check</th></tr></thead><tbody>
+        {Object.entries(cfg.services).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([k, s]) => { const c = catOf(s.url); return (
+          <tr key={k}><td><b>{s.name}</b><div className="sub">{s.price}</div></td>
+            <td style={{ minWidth: 380 }}><input value={s.url} disabled={!canEdit} onChange={(e) => { const v = e.target.value.trim(); setCfg((x) => { const n = structuredClone(x!); n.services[k].url = v; n.services[k].id = v.split('/services/')[1] || n.services[k].id; return n; }); setDirty(true); }} style={{ fontSize: 12 }} />
+              <div className="row" style={{ marginTop: 4 }}><a className="btn sm" href={s.url} target="_blank" rel="noopener noreferrer">Open</a>
+                <button className="btn sm" onClick={async () => { setTest((t) => ({ ...t, [k]: 'Testing…' })); try { const r = await api<{ status: number | null; error?: string }>('/api/admin/links', { body: { action: 'test', url: s.url } }); setTest((t) => ({ ...t, [k]: r.status ? `Square answered ${r.status}` : r.error || 'No answer' })); } catch (e) { setTest((t) => ({ ...t, [k]: (e as Error).message })); } }}>Test</button><span className="sub">{test[k]}</span></div></td>
+            <td className="sub">{usedBy(k).join('; ') || 'Not used by a service page'}</td>
+            <td>{c ? (c.name === s.name ? <span className="okc">Matches “{c.name}”</span> : <span className="warn">Square calls it “{c.name}”</span>) : <span className="warn">Not in the last Square check</span>}</td></tr>); })}
+      </tbody></table>
+      <p className="sub" style={{ marginTop: 8 }}>Links written into page text (membership buttons on the Services page, footer, menus) are in the list below.</p>
+    </div>
   );
 }

@@ -49,13 +49,18 @@ export async function setup(req: Request) {
   const email = ownerEmail();
   if (!email) return fail(500, 'OWNER_EMAIL is not configured.');
   if (sendLink) {
+    const ip0 = await clientIp();
+    if (await loginBlocked('setup-link', ip0)) return fail(429, 'Too many requests. Wait 15 minutes and try again.');
+    await recordAttempt('setup-link', ip0, false);
     const token = await issueToken('invite', { email, role: 'owner', hours: 2 });
     const url = `${siteOrigin(req)}/admin/accept?token=${token}`;
     try { await sendEmail({ to: [email], from: emailConfig().from, ...actionEmail('Set up your Disco Sundays dashboard', 'Use this link within 2 hours to create the owner account for the website dashboard.', url, 'Create owner account') }); }
     catch (e) { return fail(502, 'The setup email could not be sent: ' + (e as Error).message.slice(0, 120)); }
     return ok({ sent: true });
   }
-  if (!setupCodeOk(code)) return fail(401, 'That setup code is not correct.');
+  const ip = await clientIp();
+  if (await loginBlocked('setup-code', ip)) return fail(429, 'Too many attempts. Wait 15 minutes and try again.');
+  if (!setupCodeOk(code)) { await recordAttempt('setup-code', ip, false); return fail(401, 'That setup code is not correct.'); }
   const pp = passwordProblem(password); if (pp) return fail(400, pp);
   const row = await one<{ id: number }>(`insert into users(email, name, role, password_hash, password_changed_at) values ($1,$2,'owner',$3, now())
     on conflict (email) do update set role = 'owner', password_hash = excluded.password_hash, disabled = false, password_changed_at = now() returning id`, [email, name.trim() || 'Owner', hashPassword(password)]);

@@ -1,7 +1,9 @@
 import { adminRoute, audit, bad, body, HttpError } from '@/lib/cms/api';
 import { can } from '@/lib/cms/auth';
 import { disableHref, enableHref, replaceHref, rewriteSite, scanLinks, testUrl } from '@/lib/cms/links';
-import { listPages } from '@/lib/cms/pages';
+import { listPages, revalidate } from '@/lib/cms/pages';
+import { bookingConfig } from '@/lib/cms/booking';
+import { setSetting } from '@/lib/cms/settings';
 import { snapshot } from '@/lib/cms/public';
 import { DEFAULT_BOOKING, serviceUrl } from '@/lib/square';
 
@@ -30,6 +32,18 @@ export const POST = adminRoute('content.edit', async ({ user, req }) => {
   else if (b.action === 'enable') fn = enableHref(b.url);
   else throw bad('Unknown action.');
   const changed = await rewriteSite(fn, user, !!b.publish, b.paths?.length ? b.paths : undefined);
+  // A Square service URL is also what the "Book now" buttons use: keep the booking settings in step.
+  if (b.action === 'replace' && !b.paths?.length && can(user.role, 'booking.edit')) {
+    const cfg = structuredClone(await bookingConfig());
+    const hits = Object.entries(cfg.services).filter(([, s]) => s.url === b.url);
+    if (hits.length && /^https:\/\/book\.squareup\.com\/appointments\/[a-z0-9]+\/location\/[A-Z0-9]+\/services\/[A-Z0-9]+$/.test(b.to!.trim())) {
+      for (const [, s] of hits) { s.url = b.to!.trim(); s.id = s.url.split('/services/')[1]; }
+      await setSetting('booking.config', cfg, user.id);
+      revalidate([], true);
+      changed.push(...hits.map(([k]) => `booking: ${cfg.services[k].name}`));
+      await audit(user, 'booking.save', 'booking', 'config', { via: 'link-manager', from: b.url, to: b.to });
+    }
+  }
   await audit(user, `links.${b.action}`, 'link', b.url, { to: b.to, changed, published: !!b.publish });
   return { changed };
 });
