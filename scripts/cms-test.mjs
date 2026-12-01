@@ -47,7 +47,7 @@ const baseline = new Map();
 // ---------- 1. authentication & protection
 ok('admin API refuses anonymous requests', (await A.get('/api/admin/pages')).status === 401);
 ok('admin pages redirect anonymous visitors', [307, 308].includes((await pub('/admin')).status));
-ok('admin is excluded from robots', /Disallow: \/admin/.test((await pub('/robots.txt')).text));
+ok('admin is excluded from robots', /Disallow: \/(admin)?\s*$/m.test((await pub('/robots.txt')).text));
 const st = await A.get('/api/admin/auth/setup');
 ok('setup is available before an owner exists', st.json?.needed === true, JSON.stringify(st.json));
 ok('wrong setup code is refused', (await A.post('/api/admin/auth/setup', { code: 'nope', name: 'Owner', password: PW })).status === 401);
