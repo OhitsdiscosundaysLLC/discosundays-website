@@ -23,7 +23,7 @@ const inertScripts = (html: string) => html.replace(/<script\b([^>]*)>/gi, (m, a
 });
 
 let islandsCss: string | null = null;
-const readIslandsCss = () => (islandsCss ??= (() => { try { return fs.readFileSync(path.join(process.cwd(), 'app', 'islands.css'), 'utf8'); } catch { return ''; } })());
+const readIslandsCss = () => (islandsCss ??= (() => { try { return fs.readFileSync(path.join(process.cwd(), 'app', 'islands.css'), 'utf8').replace(/^@(import|source)[^;]*;\s*$/gm, ''); } catch { return ''; } })());
 
 export function buildFrame(doc: PageDoc, opts: { header?: string | null; footer?: string | null; booking?: BookingConfig; mode: 'page' | 'header' | 'footer' }): string {
   const parts: string[] = [];
