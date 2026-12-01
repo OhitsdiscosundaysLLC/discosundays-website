@@ -2,7 +2,7 @@
 
 Resumable log for the discosundays.com → Next.js/Vercel migration. Update after every milestone.
 
-_Last updated: 2026-11-30 (evening)_
+_Last updated: 2026-12-01_
 
 ## Current state
 
@@ -22,9 +22,13 @@ _Last updated: 2026-11-30 (evening)_
 | 17 | Performance: GIF→video, WebP/AVIF images, lazy loading, self-hosted jQuery/fonts, CLS fixes | Done. Lighthouse results in docs/TEST-REPORT.md |
 | 18 | Completion audit (pages × features, EN/ES) | Done: docs/COMPLETION_AUDIT.md; full-site audit of 102 routes × 3 widths (scripts/site-audit.mjs, results in TEST-REPORT.md) |
 | 19 | Square booking everywhere, in a new tab | Done (2026-11-30). The pieces:<br>- every service button and Square link opens its Square service in a new tab, and the website tab stays open;<br>- Post Production is connected (second booking site);<br>- Shop cards and the "Choose options" pop-up book on Square;<br>- service pages drop quantity, instalments and shipping text;<br>- no service can enter the Shopify cart;<br>- merchandise keeps Shopify. |
+| 21 | Website Control Center (admin CMS at `/admin`) | Done (2026-12-01): pages, visual editor, media (Vercel Blob), link manager, services & Square links, navigation & footer, EN/ES, SEO & redirects, forms & integrations, users & roles, activity log, backups. Neon Postgres connected. 90/90 CMS tests + 3/3 persistence-after-restart tests on a local production build (docs/ADMIN_GUIDE.md). Owner account is created by the owner at `/admin/setup`. |
+| 22 | Square re-verified against the live booking sites | Done (2026-11-30): 57 services, catalog saved in content/square-catalog.json; Recording 8 h now linked; Rehearsal 2 h opens the service (Square removed the 2-hour option) |
 | 20 | Domain switch to discosundays.com | **Waiting for your explicit approval** (docs/DOMAIN-MIGRATION.md). Until then discosundays.com still serves Shopify and does not show these changes |
 
 ## Exact next action
+
+0. Owner: open `/admin/setup` on the production URL, enter the setup code (Vercel → Settings → Environment Variables → `ADMIN_SETUP_CODE`) and choose your password.
 
 1. Owner: submit the contact form once on https://disco-sundays-website.vercel.app/pages/contact and confirm the email arrives at ohitsdiscosundays@gmail.com.
 2. Owner: review docs/MIGRATION_BLOCKERS.md, which covers Square services without a counterpart, price differences, and verifying a Resend sending domain.
