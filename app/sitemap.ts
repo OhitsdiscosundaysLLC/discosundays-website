@@ -2,7 +2,8 @@ import type { MetadataRoute } from 'next';
 import { listPaths, SITE_URL } from '@/lib/content';
 import { cmsLivePaths, hiddenPaths } from '@/lib/cms/public';
 
-export const dynamic = 'force-static';
+// Rendered on request so pages published, hidden or set to noindex in the admin are reflected immediately.
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const skip = /^\/(es\/)?(cart|search|agents\.md)$|\?/;

@@ -83,7 +83,8 @@ for (const p of pages) {
   if (r.status !== 200) { diff.push(p.path + ' publish ' + r.status + ' ' + r.text.slice(0, 80)); continue; }
 }
 await sleep(500);
-for (const p of pages) { const h = norm((await fresh(p.path)).text); if (h === baseline.get(p.path)) same++; else diff.push(p.path); }
+const fs = await import('node:fs'); fs.mkdirSync('/tmp/rt', { recursive: true });
+for (const p of pages) { const h = norm((await fresh(p.path)).text); if (h === baseline.get(p.path)) same++; else { diff.push(p.path); fs.writeFileSync(`/tmp/rt/${diff.length}.a.html`, baseline.get(p.path)); fs.writeFileSync(`/tmp/rt/${diff.length}.b.html`, h); } }
 ok(`every page re-published through the CMS is byte-identical (${same}/${pages.length})`, same === pages.length, diff.slice(0, 8).join(', '));
 
 // ---------- 4. edit → draft → preview → publish → versions → restore
@@ -166,7 +167,7 @@ ok('menu change stays in draft', !(await fresh('/pages/services')).text.includes
 await A.post('/api/admin/nav', { action: 'publish', kind: 'header', lang: 'en' });
 const sv = (await fresh('/pages/services')).text;
 ok('published menu appears on every English page', sv.includes('NAVTEST') && sv.includes('EXTRA') && (await fresh('/products/mastering')).text.includes('NAVTEST'));
-ok('active menu highlight still follows the page', /<li class="active">\s*<a href="\/pages\/services"/.test(sv));
+ok('active menu highlight still follows the page', /<li class="\s*active\s*">\s*<a href="\/pages\/services"/.test(sv));
 ok('Spanish menu unaffected', !(await fresh('/es/pages/services')).text.includes('NAVTEST'));
 const fm = structuredClone((await A.get('/api/admin/nav?lang=es')).json.footer.menus[0]);
 fm[0].label = 'PIETEST';
@@ -182,7 +183,7 @@ ok('menu restored to the original', (await fresh('/pages/services')).text.includ
 const ln = await A.get('/api/admin/links');
 const lk = ln.json?.links || [];
 ok('link scan finds Square, Shopify, social and internal links', ['Square booking', 'Social media', 'Internal page', 'Shopify / merchandise'].every((c) => lk.some((l) => l.category === c)), [...new Set(lk.map((l) => l.category))].join(','));
-const ig = lk.find((l) => l.category === 'Social media' && /instagram/.test(l.url));
+const ig = lk.filter((l) => l.category === 'Social media' && /instagram/.test(l.url)).sort((a, b) => b.uses.length - a.uses.length)[0];
 if (ig) {
   const rr = await A.post('/api/admin/links', { action: 'replace', url: ig.url, to: 'https://www.instagram.com/cms-link-test', publish: true });
   ok('replacing a link updates every page', rr.status === 200 && (await fresh('/pages/about')).text.includes('instagram.com/cms-link-test') && (await fresh('/es/pages/team')).text.includes('instagram.com/cms-link-test'), JSON.stringify(rr.json));
