@@ -25,7 +25,8 @@ export type Resolved =
 
 type Snapshot = { at: number; rows: Map<string, { status: string; has_pub: boolean }>; redirects: Map<string, { destination: string; permanent: boolean }>; globals: Record<string, string | null>; booking: BookingConfig };
 let snap: Promise<Snapshot> | null = null;
-const TTL = 3000;
+// Short so a page re-rendered right after publishing (possibly on another server instance) sees the change; longer during the build, where nothing changes.
+const TTL = process.env.NEXT_PHASE === 'phase-production-build' ? 60_000 : 300;
 
 const useDb = () => dbConfigured();
 
