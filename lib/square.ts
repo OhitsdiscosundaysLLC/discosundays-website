@@ -49,7 +49,7 @@ export const DEFAULT_BOOKING: BookingConfig = {
     RECORDING: sv('HOZV5QSEKW3OY5XHRL4HFYCD', 'Recording Session', 'Price varies · 1 hr+'),
     MIXING: sv('QATG23RRM6KKKTSAEK7KUVNJ', 'Mixing Session', '$75.00 · 1 hr'),
     MASTERING: sv('2IMWD3HQTHV7GK3W57FHRQLF', 'Mastering', '$50.00 · 2 hr'),
-    LIVE_PERFORMANCE: sv('4KETI3UTKIT76B7Q33UFEKCB', 'Live Performance Session @ LittyProdStudio', 'Price varies · 1 hr'),
+    LIVE_PERFORMANCE: sv('4KETI3UTKIT76B7Q33UFEKCB', 'Live Performance Session @ LittyProdStudio', 'Price varies upon number of songs · 1 hr'),
     VIDEO_PODCASTING: sv('CJQQUF36A5UV7VQEETQQHQD5', 'Video Podcasting', '$100.00 · 1 hr'),
     VOICE_OVER: sv('SUR2HYKMANGRNQ2EMZMHXRUH', 'Voice-Over Session', '$60.00 · 1 hr'),
     FULL_PRODUCTION: sv('G7RACDY3ZCZJVUV3NVY2IUVR', 'Full Production Session', 'Price varies · 1 hr+'),
@@ -63,11 +63,11 @@ export const DEFAULT_BOOKING: BookingConfig = {
     CREATOR_MEMBERSHIP: sv('5BUHF6IGSFB5TAN6X7AERV7J', 'Creator Membership / Personal Audio Engineer Plan', '$250.00 · 4 hr'),
   },
   rules: {
-    // 1-3 hours: Square's per-length sessions. 4-7 hours: Square's "Recording Session" options.
-    // 8 hours is $0.00 on Square, so it is not linked (see docs).
+    // 1-3 hours: Square's per-length sessions. 4-8 hours: Square's "Recording Session" options
+    // (8 Hours is now priced on Square, re-verified 2026-11-30). 9-10 hours have no Square option.
     'recording-session': { kind: 'byVariant', variants: {
       '1 Hour': 'HOUR_1', '2 Hours': 'HOUR_2', '3 Hours': 'HOUR_3',
-      ...opts('RECORDING', { '4 Hours': '4 Hours', '5 Hours': '5 Hours', '6 Hours': '6 Hours', '7 Hours': '7 Hours' }),
+      ...opts('RECORDING', { '4 Hours': '4 Hours', '5 Hours': '5 Hours', '6 Hours': '6 Hours', '7 Hours': '7 Hours', '8 Hours': '8 Hours' }),
     } },
     'mixing-session': { kind: 'all', target: 'MIXING' },
     mastering: { kind: 'all', target: 'MASTERING' },
@@ -77,7 +77,8 @@ export const DEFAULT_BOOKING: BookingConfig = {
     '1-hour-full-production-session': { kind: 'all', target: { service: 'FULL_PRODUCTION', option: 'Regular' } },
     'book-engineering-session': { kind: 'byVariant', variants: opts('ENGINEERING', { '1 Hour': '1 Hour', '2 Hours': '2 Hours', '3 Hours': '3 Hours', '4 Hours': '4 Hour', '5 Hours': '5 Hour', '6 Hours': '6 Hours', '7 Hours': '7 Hours', '8 Hours': '8 Hours' }) },
     'custom-beat-making-service': { kind: 'all', target: 'BEAT_MAKING' },
-    'rehearsal-space': { kind: 'byVariant', variants: opts('REHEARSAL', { '1 Hour': '1 Hour', '2 Hours': '2 Hours', '3 Hours': '3 Hours', '4 Hours': '4 Hours', '5 Hours': '5 Hours', '6 Hours': '6 Hours', '7 Hours': '7 Hours', '8 Hours': '8 Hour' }) },
+    // Square no longer offers a 2-hour rehearsal option: 2 Hours opens the Rehearsal Space service, where visitors pick the length.
+    'rehearsal-space': { kind: 'byVariant', variants: { '2 Hours': 'REHEARSAL', ...opts('REHEARSAL', { '1 Hour': '1 Hour', '3 Hours': '3 Hours', '4 Hours': '4 Hours', '5 Hours': '5 Hours', '6 Hours': '6 Hours', '7 Hours': '7 Hours', '8 Hours': '8 Hour' }) } },
     'consultation-session': { kind: 'byVariant', variants: { '30 Minutes': 'CONSULTATION' } },
     'post-production': { kind: 'all', target: 'POST_PRODUCTION' },
   },

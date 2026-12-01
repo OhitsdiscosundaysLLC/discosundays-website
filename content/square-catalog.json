@@ -1,0 +1,854 @@
+{
+ "capturedAt": "2026-11-30T21:23:51.371Z",
+ "services": [
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "4KETI3UTKIT76B7Q33UFEKCB",
+   "name": "Live Performance Session @ LittyProdStudio",
+   "price": "Price Varies upon number of songs ・ 1 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/4KETI3UTKIT76B7Q33UFEKCB",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "5BUHF6IGSFB5TAN6X7AERV7J",
+   "name": "Creator Membership / Personal Audio Engineer Plan",
+   "price": "$250.00 ・ 4 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/5BUHF6IGSFB5TAN6X7AERV7J",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "CJQQUF36A5UV7VQEETQQHQD5",
+   "name": "Video Podcasting",
+   "price": "$100.00 ・ 1 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/CJQQUF36A5UV7VQEETQQHQD5",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "KFW5FLXFO6VHQ2WIMFYS6CAO",
+   "name": "1 Hour Session",
+   "price": "$60.00 ・ 1 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/KFW5FLXFO6VHQ2WIMFYS6CAO",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "QATG23RRM6KKKTSAEK7KUVNJ",
+   "name": "Mixing Session",
+   "price": "$75.00 ・ 1 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/QATG23RRM6KKKTSAEK7KUVNJ",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "QR6IEWLFU7ZVMZ4G5M37DLLK",
+   "name": "2 Hour Session",
+   "price": "$120.00 ・ 2 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/QR6IEWLFU7ZVMZ4G5M37DLLK",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "SUR2HYKMANGRNQ2EMZMHXRUH",
+   "name": "Voice-Over Session",
+   "price": "$60.00 ・ 1 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/SUR2HYKMANGRNQ2EMZMHXRUH",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "U42QERKEERL2BU2S6GAUSPT6",
+   "name": "Disco Sundays Crash Test",
+   "price": "$75.00 ・ 1 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/U42QERKEERL2BU2S6GAUSPT6",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "UKPJOFT65WRBJT62MRY7WQPA",
+   "name": "3 Hour Session",
+   "price": "$180.00 ・ 3 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/UKPJOFT65WRBJT62MRY7WQPA",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "VN6NGGAFA67BIQRLN2ZEJNHP",
+   "name": "Creator Membership / Personal Audio Engineer Plan",
+   "price": "200 ・ 4 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/VN6NGGAFA67BIQRLN2ZEJNHP",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "43MPRJ2VAXIUKUXEVJW57OJF",
+   "name": "1 Hour Membership Session",
+   "price": "Free ・ 1 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/43MPRJ2VAXIUKUXEVJW57OJF",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "AUYQ6AEQBNSMNGQFC42R2V27",
+   "name": "2 Hour Course Training Session",
+   "price": "Free ・ 2 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/AUYQ6AEQBNSMNGQFC42R2V27",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "BBBDB2AAKCZQ3TAMAQ2JVWJU",
+   "name": "3 Hour Membership Session",
+   "price": "Free ・ 3 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/BBBDB2AAKCZQ3TAMAQ2JVWJU",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "DWLF64RX6J3NXAOO3M4L6ZJL",
+   "name": "2 Hour Membership Session",
+   "price": "Free ・ 2 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/DWLF64RX6J3NXAOO3M4L6ZJL",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "N7VYZDXIL2XIWZRYHP7GJQ7B",
+   "name": "4 Hour Membership Sessions",
+   "price": "Free ・ 4 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/N7VYZDXIL2XIWZRYHP7GJQ7B",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "PL254DCUNHJPXW5LNS2IIZML",
+   "name": "2 Hour Artist Development Session",
+   "price": "Free ・ 2 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/PL254DCUNHJPXW5LNS2IIZML",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "RADGHQWKZKQPAOP3XE4ZWHPT",
+   "name": "1 Hour Artist Development Session",
+   "price": "Free ・ 1 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/RADGHQWKZKQPAOP3XE4ZWHPT",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "2IMWD3HQTHV7GK3W57FHRQLF",
+   "name": "Mastering",
+   "price": "$50.00 ・ 2 hr",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/2IMWD3HQTHV7GK3W57FHRQLF",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "PE3WIZC2VCZQD26L3AF7VOGN",
+   "name": "Consultation Session",
+   "price": "$50.00 ・ 30 min",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/PE3WIZC2VCZQD26L3AF7VOGN",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "G7RACDY3ZCZJVUV3NVY2IUVR",
+   "name": "Full Production Session",
+   "price": "Price varies ・ 1 hr+",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/G7RACDY3ZCZJVUV3NVY2IUVR",
+   "resolvesTo": "service",
+   "options": [
+    {
+     "label": "Regular",
+     "detail": "$85.00・1 hr"
+    },
+    {
+     "label": "2Hour",
+     "detail": "$170.00・2 hr"
+    },
+    {
+     "label": "3 Hours",
+     "detail": "$255.00・3 hr"
+    },
+    {
+     "label": "4 Hours",
+     "detail": "$340.00・4 hr"
+    },
+    {
+     "label": "5 Hours",
+     "detail": "$425.00・5 hr"
+    }
+   ]
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "OAUOZQSYEJ3WYMAZZ76VBI5G",
+   "name": "Engineering Session",
+   "price": "Price varies ・ 1 hr+",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/OAUOZQSYEJ3WYMAZZ76VBI5G",
+   "resolvesTo": "service",
+   "options": [
+    {
+     "label": "1 Hour",
+     "detail": "$50.00・1 hr"
+    },
+    {
+     "label": "2 Hours",
+     "detail": "$100.00・2 hr"
+    },
+    {
+     "label": "3 Hours",
+     "detail": "$150.00・3 hr"
+    },
+    {
+     "label": "4 Hour",
+     "detail": "$200.00・4 hr"
+    },
+    {
+     "label": "5 Hour",
+     "detail": "$250.00・5 hr"
+    },
+    {
+     "label": "6 Hours",
+     "detail": "$300.00・6 hr"
+    },
+    {
+     "label": "7 Hours",
+     "detail": "$350.00・7 hr"
+    },
+    {
+     "label": "8 Hours",
+     "detail": "$400.00・8 hr"
+    }
+   ]
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "VBPMKUXNZJZY4KZENS2PCDKR",
+   "name": "Custom Beat Making Service",
+   "price": "$150.00 ・ 5 hr",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/VBPMKUXNZJZY4KZENS2PCDKR",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "ZQEFZXQ6FZZL67BMLGZDNS7W",
+   "name": "Rehearsal Space | Space Rental",
+   "price": "Price varies ・ 1 hr+",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/ZQEFZXQ6FZZL67BMLGZDNS7W",
+   "resolvesTo": "service",
+   "options": [
+    {
+     "label": "1 Hour",
+     "detail": "$50.00・1 hr"
+    },
+    {
+     "label": "3 Hours",
+     "detail": "$150.00・3 hr"
+    },
+    {
+     "label": "4 Hours",
+     "detail": "$200.00・4 hr"
+    },
+    {
+     "label": "5 Hours",
+     "detail": "$250.00・5 hr"
+    },
+    {
+     "label": "6 Hours",
+     "detail": "$300.00・6 hr"
+    },
+    {
+     "label": "7 Hours",
+     "detail": "$350.00・7 hr"
+    },
+    {
+     "label": "8 Hour",
+     "detail": "$400.00・8 hr"
+    }
+   ]
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "HOZV5QSEKW3OY5XHRL4HFYCD",
+   "name": "Recording Session",
+   "price": "Price varies ・ 1 hr+",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/HOZV5QSEKW3OY5XHRL4HFYCD",
+   "resolvesTo": "service",
+   "options": [
+    {
+     "label": "1 Hour",
+     "detail": "$60.00・1 hr"
+    },
+    {
+     "label": "2 Hours",
+     "detail": "$120.00・2 hr"
+    },
+    {
+     "label": "4 Hours",
+     "detail": "$240.00・4 hr"
+    },
+    {
+     "label": "5 Hours",
+     "detail": "$300.00・5 hr"
+    },
+    {
+     "label": "6 Hours",
+     "detail": "$360.00・6 hr"
+    },
+    {
+     "label": "7 Hours",
+     "detail": "$420.00・7 hr"
+    },
+    {
+     "label": "8 Hours",
+     "detail": "$480.00・8 hr"
+    }
+   ]
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "OERMRRTFFMZUJY5B33R4FQK3",
+   "name": "Live Session Performances",
+   "price": "75 ・ 1 hr",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/OERMRRTFFMZUJY5B33R4FQK3",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "rot9qejuixvuzc",
+   "id": "VHW4XWH3IKLBXRJUNNBC37MQ",
+   "name": "Disco Sundays Unlimited membership",
+   "price": "$200.00 ・ 4 hr",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/rot9qejuixvuzc/location/LBRQ3J5MYKNYX/services/VHW4XWH3IKLBXRJUNNBC37MQ",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "ENV7WLV6BTJBMQGUAY65OKZY",
+   "name": "Meetings",
+   "price": "Price varies ・ 30 min",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/ENV7WLV6BTJBMQGUAY65OKZY",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "5BUHF6IGSFB5TAN6X7AERV7J",
+   "name": "Creator Membership / Personal Audio Engineer Plan",
+   "price": "$250.00 ・ 4 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/5BUHF6IGSFB5TAN6X7AERV7J",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "CJQQUF36A5UV7VQEETQQHQD5",
+   "name": "Video Podcasting",
+   "price": "Price varies ・ 1 hr+",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/CJQQUF36A5UV7VQEETQQHQD5",
+   "resolvesTo": "service",
+   "options": [
+    {
+     "label": "1 Hour",
+     "detail": "$100.00・1 hr"
+    },
+    {
+     "label": "2 Hour",
+     "detail": "$200.00・2 hr"
+    },
+    {
+     "label": "3 Hours",
+     "detail": "$300.00・3 hr"
+    },
+    {
+     "label": "4 Hours",
+     "detail": "$400.00・4 hr"
+    },
+    {
+     "label": "5 Hours",
+     "detail": "$500.00・5 hr"
+    },
+    {
+     "label": "6 Hours",
+     "detail": "$600.00・6 hr"
+    }
+   ]
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "KFW5FLXFO6VHQ2WIMFYS6CAO",
+   "name": "1 Hour Session",
+   "price": "$60.00 ・ 1 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/KFW5FLXFO6VHQ2WIMFYS6CAO",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "QATG23RRM6KKKTSAEK7KUVNJ",
+   "name": "Mixing Session",
+   "price": "Price varies ・ 1 hr+",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/QATG23RRM6KKKTSAEK7KUVNJ",
+   "resolvesTo": "service",
+   "options": [
+    {
+     "label": "Regular",
+     "detail": "$75.00・1 hr"
+    },
+    {
+     "label": "2 hours",
+     "detail": "$150.00・2 hr"
+    }
+   ]
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "QR6IEWLFU7ZVMZ4G5M37DLLK",
+   "name": "2 Hour Session",
+   "price": "$120.00 ・ 2 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/QR6IEWLFU7ZVMZ4G5M37DLLK",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "QZGDHYXOW4TGPPPI7QOSLHSQ",
+   "name": "4 Hours Sessions",
+   "price": "$240.00 ・ 4 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/QZGDHYXOW4TGPPPI7QOSLHSQ",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "SUR2HYKMANGRNQ2EMZMHXRUH",
+   "name": "Voice-Over Session",
+   "price": "$60.00 ・ 1 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/SUR2HYKMANGRNQ2EMZMHXRUH",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "U42QERKEERL2BU2S6GAUSPT6",
+   "name": "Disco Sundays Crash Test",
+   "price": "Price varies ・ 1 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/U42QERKEERL2BU2S6GAUSPT6",
+   "resolvesTo": "service",
+   "options": [
+    {
+     "label": "Conversion Play",
+     "detail": "$50.00・1 hr"
+    },
+    {
+     "label": "Premium Positioning",
+     "detail": "$75.00・1 hr"
+    },
+    {
+     "label": "High-Ticket Positioning",
+     "detail": "$100.00・1 hr"
+    }
+   ]
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "UKPJOFT65WRBJT62MRY7WQPA",
+   "name": "3 Hour Session",
+   "price": "$180.00 ・ 3 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/UKPJOFT65WRBJT62MRY7WQPA",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "VN6NGGAFA67BIQRLN2ZEJNHP",
+   "name": "Creator Membership / Personal Audio Engineer Plan",
+   "price": "200 ・ 4 hr",
+   "category": "Hanover, MD",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/VN6NGGAFA67BIQRLN2ZEJNHP",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "3DIB4TS5LTGJDECP5F7UZXKA",
+   "name": "Visit Studio",
+   "price": "Free ・ 30 min",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/3DIB4TS5LTGJDECP5F7UZXKA",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "43MPRJ2VAXIUKUXEVJW57OJF",
+   "name": "1 Hour Membership Session",
+   "price": "Free ・ 1 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/43MPRJ2VAXIUKUXEVJW57OJF",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "AUYQ6AEQBNSMNGQFC42R2V27",
+   "name": "2 Hour Course Training Session",
+   "price": "Free ・ 2 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/AUYQ6AEQBNSMNGQFC42R2V27",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "BBBDB2AAKCZQ3TAMAQ2JVWJU",
+   "name": "3 Hour Membership Session",
+   "price": "Free ・ 3 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/BBBDB2AAKCZQ3TAMAQ2JVWJU",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "DWLF64RX6J3NXAOO3M4L6ZJL",
+   "name": "2 Hour Membership Session",
+   "price": "Free ・ 2 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/DWLF64RX6J3NXAOO3M4L6ZJL",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "N7VYZDXIL2XIWZRYHP7GJQ7B",
+   "name": "4 Hour Membership Sessions",
+   "price": "Free ・ 4 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/N7VYZDXIL2XIWZRYHP7GJQ7B",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "PL254DCUNHJPXW5LNS2IIZML",
+   "name": "2 Hour Artist Development Session",
+   "price": "Free ・ 2 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/PL254DCUNHJPXW5LNS2IIZML",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "RADGHQWKZKQPAOP3XE4ZWHPT",
+   "name": "1 Hour Artist Development Session",
+   "price": "Free ・ 1 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/RADGHQWKZKQPAOP3XE4ZWHPT",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "67JHRMKGMPVAJLO2HZBX47UJ",
+   "name": "1 Hour Course Training Session",
+   "price": "Free ・ 1 hr",
+   "category": "Membership Sessions",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/67JHRMKGMPVAJLO2HZBX47UJ",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "OAUOZQSYEJ3WYMAZZ76VBI5G",
+   "name": "Engineering Session",
+   "price": "Price varies ・ 1 hr+",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/OAUOZQSYEJ3WYMAZZ76VBI5G",
+   "resolvesTo": "service",
+   "options": [
+    {
+     "label": "1 Hour",
+     "detail": "$50.00・1 hr"
+    },
+    {
+     "label": "2 Hours",
+     "detail": "$100.00・2 hr"
+    },
+    {
+     "label": "3 Hours",
+     "detail": "$150.00・3 hr"
+    },
+    {
+     "label": "4 Hour",
+     "detail": "$200.00・4 hr"
+    },
+    {
+     "label": "5 Hour",
+     "detail": "$250.00・5 hr"
+    },
+    {
+     "label": "6 Hours",
+     "detail": "$300.00・6 hr"
+    },
+    {
+     "label": "7 Hours",
+     "detail": "$350.00・7 hr"
+    },
+    {
+     "label": "8 Hours",
+     "detail": "$400.00・8 hr"
+    }
+   ]
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "2IMWD3HQTHV7GK3W57FHRQLF",
+   "name": "Mastering",
+   "price": "$50.00 ・ 2 hr",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/2IMWD3HQTHV7GK3W57FHRQLF",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "ABTBIGZXT4LVLYT3G6TRZ6LD",
+   "name": "Disco Sundays Live Showcase — Artist Performance Slot",
+   "price": "$100.00 ・ 2 hr",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/ABTBIGZXT4LVLYT3G6TRZ6LD",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "ZQEFZXQ6FZZL67BMLGZDNS7W",
+   "name": "Rehearsal Space | Space Rental",
+   "price": "Price varies ・ 1 hr+",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/ZQEFZXQ6FZZL67BMLGZDNS7W",
+   "resolvesTo": "service",
+   "options": [
+    {
+     "label": "1 Hour",
+     "detail": "$50.00・1 hr"
+    },
+    {
+     "label": "2 Hours",
+     "detail": "$100.00・2 hr"
+    },
+    {
+     "label": "3 Hours",
+     "detail": "$150.00・3 hr"
+    },
+    {
+     "label": "4 Hours",
+     "detail": "$200.00・4 hr"
+    },
+    {
+     "label": "5 Hours",
+     "detail": "$250.00・5 hr"
+    },
+    {
+     "label": "6 Hours",
+     "detail": "$300.00・6 hr"
+    },
+    {
+     "label": "7 Hours",
+     "detail": "$350.00・7 hr"
+    },
+    {
+     "label": "8 Hour",
+     "detail": "$400.00・8 hr"
+    }
+   ]
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "PE3WIZC2VCZQD26L3AF7VOGN",
+   "name": "Consultation Session",
+   "price": "$50.00 ・ 30 min",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/PE3WIZC2VCZQD26L3AF7VOGN",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "VBPMKUXNZJZY4KZENS2PCDKR",
+   "name": "Custom Beat Making Service",
+   "price": "$150.00 ・ 5 hr",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/VBPMKUXNZJZY4KZENS2PCDKR",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "G7RACDY3ZCZJVUV3NVY2IUVR",
+   "name": "Full Production Session",
+   "price": "Price varies ・ 1 hr+",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/G7RACDY3ZCZJVUV3NVY2IUVR",
+   "resolvesTo": "service",
+   "options": [
+    {
+     "label": "Regular",
+     "detail": "$85.00・1 hr"
+    },
+    {
+     "label": "2Hour",
+     "detail": "$170.00・2 hr"
+    },
+    {
+     "label": "3 Hours",
+     "detail": "$255.00・3 hr"
+    },
+    {
+     "label": "4 Hours",
+     "detail": "$340.00・4 hr"
+    },
+    {
+     "label": "5 Hours",
+     "detail": "$425.00・5 hr"
+    }
+   ]
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "RIJSZM4DEF4XUVMPQBNMEE3W",
+   "name": "Post Production & Sound Design",
+   "price": "$150.00 ・ 1 hr",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/RIJSZM4DEF4XUVMPQBNMEE3W",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "HOZV5QSEKW3OY5XHRL4HFYCD",
+   "name": "Recording Session",
+   "price": "Price varies ・ 1 hr+",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/HOZV5QSEKW3OY5XHRL4HFYCD",
+   "resolvesTo": "service",
+   "options": [
+    {
+     "label": "1 Hour",
+     "detail": "$60.00・1 hr"
+    },
+    {
+     "label": "2 Hours",
+     "detail": "$120.00・2 hr"
+    },
+    {
+     "label": "3 Hours",
+     "detail": "$180.00・3 hr"
+    },
+    {
+     "label": "4 Hours",
+     "detail": "$240.00・4 hr"
+    },
+    {
+     "label": "5 Hours",
+     "detail": "$300.00・5 hr"
+    },
+    {
+     "label": "6 Hours",
+     "detail": "$360.00・6 hr"
+    },
+    {
+     "label": "7 Hours",
+     "detail": "$420.00・7 hr"
+    },
+    {
+     "label": "8 Hours",
+     "detail": "$480.00・8 hr"
+    }
+   ]
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "OERMRRTFFMZUJY5B33R4FQK3",
+   "name": "Live Session Performances",
+   "price": "75 ・ 1 hr",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/OERMRRTFFMZUJY5B33R4FQK3",
+   "resolvesTo": "service",
+   "options": []
+  },
+  {
+   "site": "fk5phm6o38fjpy",
+   "id": "VHW4XWH3IKLBXRJUNNBC37MQ",
+   "name": "Disco Sundays Unlimited membership",
+   "price": "$200.00 ・ 4 hr",
+   "category": "Other",
+   "url": "https://book.squareup.com/appointments/fk5phm6o38fjpy/location/LBRQ3J5MYKNYX/services/VHW4XWH3IKLBXRJUNNBC37MQ",
+   "resolvesTo": "service",
+   "options": []
+  }
+ ]
+}

@@ -25,7 +25,7 @@ function client() {
 const pub = async (p) => { const r = await fetch(BASE + p, { redirect: 'manual' }); return { status: r.status, text: await r.text(), location: r.headers.get('location') }; };
 // Public pages are static and regenerated after a publish; ask twice so a regenerated copy is served.
 const fresh = async (p) => { await pub(p); await sleep(400); return pub(p); };
-const norm = (h) => h.replace(/<script>(?:\(?self\.__next_f[^<]*)?<\/script>/g, '').replace(/nonce="[^"]*"/g, '').replace(/<!--\$-->|<!--\/\$-->|<!-- -->/g, '');
+const norm = (h) => h.replace(/<script>(?:\(?self\.__next_f[^<]*)?<\/script>/g, '').replace(/nonce="[^"]*"/g, '').replace(/<meta name="theme-color" content="[^"]*"\/>/g, '').replace(/<!--\$-->|<!--\/\$-->|<!-- -->/g, '');
 const mainOf = (h) => { const m = /<main[\s\S]*<\/main>/.exec(h); return m ? m[0] : h; };
 
 const A = client();
@@ -183,7 +183,7 @@ ok('menu restored to the original', (await fresh('/pages/services')).text.includ
 const ln = await A.get('/api/admin/links');
 const lk = ln.json?.links || [];
 ok('link scan finds Square, Shopify, social and internal links', ['Square booking', 'Social media', 'Internal page', 'Shopify / merchandise'].every((c) => lk.some((l) => l.category === c)), [...new Set(lk.map((l) => l.category))].join(','));
-const ig = lk.filter((l) => l.category === 'Social media').sort((a, b) => b.uses.length - a.uses.length)[0];
+const ig = lk.find((l) => l.category === 'Social media' && /twitter\.com\/discosundays_/.test(l.url));
 if (ig) {
   const rr = await A.post('/api/admin/links', { action: 'replace', url: ig.url, to: 'https://twitter.com/cms-link-test', publish: true });
   ok('replacing a link updates every page', rr.status === 200 && (await fresh('/pages/about')).text.includes('twitter.com/cms-link-test') && (await fresh('/es/pages/team')).text.includes('twitter.com/cms-link-test'), JSON.stringify(rr.json));
@@ -216,9 +216,9 @@ ok('image added to the library', reg.status === 200);
 ok('uploaded file is served', (await pub(up.json.url)).status === 200);
 const ml = (await A.get('/api/admin/media')).json;
 ok('library lists uploads and existing site images', (ml?.items || []).length > 50 && ml.items.some((i) => i.url === up.json.url), (ml?.items || []).length + ' items');
-const site = ml.items.find((i) => i.site && /\.(jpe?g|png|webp)$/i.test(i.url) && i.url.startsWith('/shop/'));
+const site = ml.items.find((i) => i.source !== 'upload' && /\.(jpe?g|png|webp)$/i.test(i.url) && i.url.startsWith('/shop/files/'));
 const usage = await A.get('/api/admin/media/usage?url=' + encodeURIComponent(site.url));
-ok('where-used works for site images', (usage.json?.pages || usage.json?.usage || []).length >= 1, site.url + ' ' + usage.text.slice(0, 120));
+ok('where-used works for site images', (usage.json?.uses || []).length >= 1, site.url + ' ' + usage.text.slice(0, 120));
 const del = await A.post('/api/admin/media/item', { action: 'delete', id: reg.json.id });
 ok('unused media deletes', del.status === 200, del.text);
 
