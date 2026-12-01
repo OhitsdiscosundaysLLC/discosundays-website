@@ -33,6 +33,10 @@ export const BLOCKS: Block[] = [
     html: (id, l) => wrap(id, `<div class="page-width section-${id}-padding"><h2 class="title inline-richtext h2" style="text-align:center">${t(l, 'Watch', 'Mira')}</h2><div style="position:relative;padding-top:56.25%;margin-top:16px"><iframe src="https://www.youtube-nocookie.com/embed/M6iH7-yZbWc" title="YouTube video" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div>`),
   },
   {
+    key: 'video_file', label: 'Video (uploaded file)', description: 'Plays an MP4/WebM from the Media Library; click it in the editor and choose Replace video.',
+    html: (id, l) => wrap(id, `<div class="page-width section-${id}-padding"><h2 class="title inline-richtext h2" style="text-align:center">${t(l, 'Watch', 'Mira')}</h2><video controls playsinline preload="metadata" style="display:block;width:100%;max-width:960px;margin:16px auto 0;border-radius:8px" src="/opt/shop/articles/Untitled_video_-_Made_with_Clipchamp_7.mp4"></video></div>`),
+  },
+  {
     key: 'banner', label: 'Banner', description: 'A full-width background image with a heading and button.',
     html: (id, l) => wrap(id, `<div class="section-${id}-padding" style="position:relative;min-height:360px;display:flex;align-items:center;justify-content:center;background-image:url('/shop/files/text-block-video-bg.png');background-size:cover;background-position:center"><div style="text-align:center;color:#fff;padding:24px;background:rgba(0,0,0,.45);border-radius:10px"><h2 class="h1" style="color:#fff">${t(l, 'Banner heading', 'Título del banner')}</h2><a class="button button--primary" href="/pages/services">${t(l, 'See services', 'Ver servicios')}</a></div></div>`),
   },
