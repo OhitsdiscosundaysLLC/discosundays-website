@@ -13,7 +13,6 @@ const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
 export const dbConfigured = () => !!DB_URL || process.env.CMS_LOCAL_DB === '1' || process.env.NODE_ENV === 'development';
 export const dbKind = () => (DB_URL ? 'postgres' : dbConfigured() ? 'local' : 'none');
 
-let driverPromise: Promise<Driver> | null = null;
 
 async function makeDriver(): Promise<Driver> {
   if (DB_URL) {
@@ -31,9 +30,12 @@ async function makeDriver(): Promise<Driver> {
   return { query: async (text, params = []) => (await pg.query(text, params as never[])).rows as never };
 }
 
+// One connection per server process. The framework bundles route handlers and pages separately, so the
+// instance lives on globalThis: two local (PGlite) instances on one folder would not see each other's writes.
+const G = globalThis as unknown as { __dsDb?: Promise<Driver> | null };
 async function driver(): Promise<Driver> {
-  if (!driverPromise) driverPromise = makeDriver().then(async (d) => { await migrate(d); return d; }).catch((e) => { driverPromise = null; throw e; });
-  return driverPromise;
+  if (!G.__dsDb) G.__dsDb = makeDriver().then(async (d) => { await migrate(d); return d; }).catch((e) => { G.__dsDb = null; throw e; });
+  return G.__dsDb;
 }
 
 export async function q<T extends Row = Row>(text: string, params: unknown[] = []): Promise<T[]> {

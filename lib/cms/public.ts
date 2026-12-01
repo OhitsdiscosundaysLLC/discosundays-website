@@ -24,7 +24,8 @@ export type Resolved =
   | null;
 
 type Snapshot = { at: number; rows: Map<string, { status: string; has_pub: boolean }>; redirects: Map<string, { destination: string; permanent: boolean }>; globals: Record<string, string | null>; booking: BookingConfig };
-let snap: Promise<Snapshot> | null = null;
+// Shared by every bundle in the process (see db.ts), so publishing invalidates what pages read.
+const SG = globalThis as unknown as { __dsSnap?: Promise<Snapshot> | null };
 // Short so a page re-rendered right after publishing (possibly on another server instance) sees the change; longer during the build, where nothing changes.
 const TTL = process.env.NEXT_PHASE === 'phase-production-build' ? 60_000 : 300;
 
@@ -46,15 +47,15 @@ async function load(): Promise<Snapshot> {
 export async function snapshot(): Promise<Snapshot | null> {
   if (!useDb()) return null;
   try {
-    if (!snap || Date.now() - (await snap).at > TTL) snap = load();
-    return await snap;
+    if (!SG.__dsSnap || Date.now() - (await SG.__dsSnap).at > TTL) SG.__dsSnap = load();
+    return await SG.__dsSnap;
   } catch (e) {
     console.error('[cms] database unavailable, serving stored pages', (e as Error).message);
-    snap = null;
+    SG.__dsSnap = null;
     return null;
   }
 }
-export function invalidateSnapshot() { snap = null; }
+export function invalidateSnapshot() { SG.__dsSnap = null; }
 
 export function docToPage(doc: PageDoc, path: string, globals: { header?: string | null; footer?: string | null }): PageContent {
   const { segments, seo: _seo, v: _v, ...meta } = doc;
