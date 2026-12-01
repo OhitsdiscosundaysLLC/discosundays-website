@@ -1,4 +1,5 @@
 import type { PageContent } from '@/lib/content';
+import { DEFAULT_BOOKING, type BookingConfig } from '@/lib/square';
 import Islands from './Islands';
 
 /**
@@ -16,7 +17,9 @@ const FETCH_BOOT = `(function(){if(window.__dsOrigFetch)return;var of=window.fet
 // paint (600 ms after DOMContentLoaded, never later than load).
 const PRELOADER_BOOT = `(function(){var p=document.querySelector('.preloader');if(!p)return;var h=function(){p.classList.add('load')};var t=function(){setTimeout(h,600)};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',t):t();window.addEventListener('load',h)})();`;
 
-export default function ShopifyPage({ page }: { page: PageContent }) {
+export default function ShopifyPage({ page, booking = DEFAULT_BOOKING }: { page: PageContent; booking?: BookingConfig }) {
+  // Services hidden in the admin: their cards disappear from listings (the page itself is unpublished there).
+  const hiddenCss = (booking.hidden || []).map((h) => `.grid__item:has(a[href$="/products/${h}"]),li:has(> .card-wrapper a[href$="/products/${h}"]){display:none!important}`).join('');
   const bodyBoot = FETCH_BOOT + `document.documentElement.className=${JSON.stringify(page.htmlClass)};document.body.className=${JSON.stringify(page.bodyClass)};document.body.setAttribute('style',${JSON.stringify(page.bodyStyle)});`;
   return (
     <>
@@ -24,6 +27,8 @@ export default function ShopifyPage({ page }: { page: PageContent }) {
       {page.jsonld.map((j, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: j }} />
       ))}
+      {booking !== DEFAULT_BOOKING && <script id="ds-booking" type="application/json" dangerouslySetInnerHTML={{ __html: JSON.stringify(booking).replace(/</g, '\\u003c') }} />}
+      {hiddenCss && <style dangerouslySetInnerHTML={{ __html: hiddenCss }} />}
       <div id="ds-page" style={{ display: 'contents' }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: page.html }} />
       <script dangerouslySetInnerHTML={{ __html: PRELOADER_BOOT }} />
       <Islands lang={page.lang} path={page.path} />

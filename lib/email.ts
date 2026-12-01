@@ -79,3 +79,10 @@ export async function sendEmail(msg: { to: string[]; from: string; subject: stri
   if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 300)}`);
   return (await r.json()) as { id: string };
 }
+
+/** Admin account emails (invites, password resets): a short message with one button. */
+export function actionEmail(title: string, intro: string, url: string, button: string) {
+  const inner = `<p style="margin:0 0 24px"><a href="${esc(url)}" style="display:inline-block;background:#000;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:bold">${esc(button)}</a></p>
+<p style="margin:0;color:#888;font-size:12px">If the button does not work, copy this link into your browser:<br>${esc(url)}</p>`;
+  return { subject: title, html: layout(title, esc(intro), inner), text: `${title}\n\n${intro}\n\n${url}` };
+}

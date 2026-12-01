@@ -3,7 +3,7 @@
 // - choosing options updates price, availability, the hidden variant id and ?variant= in the URL
 // - "Add to cart" stores the line and opens /cart (what Shopify does when the theme has no cart drawer)
 import { addLine, findVariant, money, productByHandle, type ShopifyVariant } from '@/lib/cart';
-import { bookingFor, serviceUrl, SQUARE_BOOKING_BASE, type Booking } from '@/lib/square';
+import { bookingFor, DEFAULT_BOOKING, serviceUrl, type Booking, type BookingConfig } from '@/lib/square';
 
 export function bindProductForms(lang: string): () => void {
   const offs: (() => void)[] = [];
@@ -14,6 +14,12 @@ export function bindProductForms(lang: string): () => void {
   const T = lang === 'es'
     ? { book: 'Reservar ahora', bookX: (n: string) => `Reservar: ${n}`, choose: 'Elegir una sesión en Square', note: 'Esta duración todavía no se puede reservar en línea. Elige otra sesión en Square o escríbenos a ohitsdiscosundays@gmail.com.', pick: (o: string) => `En Square, elige la opción «${o}».`, aria: (n: string) => `Reservar ${n} en Square (se abre en una pestaña nueva)`, ariaList: 'Elegir una sesión en Square (se abre en una pestaña nueva)' }
     : { book: 'Book now', bookX: (n: string) => `Book ${n}`, choose: 'Choose a session on Square', note: 'This length isn’t bookable online yet. Choose another session on Square or email ohitsdiscosundays@gmail.com.', pick: (o: string) => `On Square, choose the “${o}” option.`, aria: (n: string) => `Book ${n} on Square (opens in a new tab)`, ariaList: 'Choose a session on Square (opens in a new tab)' };
+  // The booking mapping saved in the admin, embedded in the page by the server (falls back to the built-in default).
+  const cfg: BookingConfig = (() => {
+    try { const el = document.getElementById('ds-booking'); return el?.textContent ? (JSON.parse(el.textContent) as BookingConfig) : DEFAULT_BOOKING; } catch { return DEFAULT_BOOKING; }
+  })();
+  const bookingFor_ = (h: string, t?: string) => bookingFor(h, t, cfg);
+  const bookLabel = (h: string) => cfg.labels?.[h]?.[lang === 'es' ? 'es' : 'en'] || T.book;
 
   const selected = (): ShopifyVariant | undefined => {
     if (!product) return;
@@ -74,8 +80,8 @@ export function bindProductForms(lang: string): () => void {
     const label = btn.querySelector('span') || btn;
     const single = b.services.length === 1 ? serviceUrl(b.services[0]) : '';
     // A card whose product offers a choice of Square services opens the product page to choose.
-    btn.dataset.dsSquare = single || (b.unmappedVariant ? SQUARE_BOOKING_BASE : withExtras ? '' : `${prefix}/products/${productHandle}`);
-    label.textContent = b.unmappedVariant ? T.choose : T.book;
+    btn.dataset.dsSquare = single || (b.unmappedVariant ? cfg.base : withExtras ? '' : `${prefix}/products/${productHandle}`);
+    label.textContent = b.unmappedVariant ? T.choose : bookLabel(productHandle);
     btn.setAttribute('aria-label', single ? T.aria(b.services[0].name) : b.unmappedVariant ? T.ariaList : label.textContent);
     btn.disabled = false;
     btn.removeAttribute('aria-disabled');
@@ -96,7 +102,7 @@ export function bindProductForms(lang: string): () => void {
   };
 
   const renderBooking = (v?: ShopifyVariant) => {
-    const b = bookingFor(handle, v?.title ?? v?.option1 ?? undefined);
+    const b = bookingFor_(handle, v?.title ?? v?.option1 ?? undefined);
     if (!b) return;
     mainButtons().forEach((btn) => paint(btn, b, handle, true));
   };
@@ -111,7 +117,7 @@ export function bindProductForms(lang: string): () => void {
     const isModal = scope.matches('quick-add-modal');
     const v = (isModal && variantIn(scope, fv.product)) || fv.variant;
     if (isModal && idInput && v.id !== fv.variant.id) idInput.value = String(v.id);
-    const b = bookingFor(fv.product.handle, v.title);
+    const b = bookingFor_(fv.product.handle, v.title);
     scope.classList.toggle('ds-square-service', !!b);
     if (b) paint(btn, b, fv.product.handle, isModal);
   };

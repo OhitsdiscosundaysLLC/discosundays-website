@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
   const isProd = process.env.ALLOW_INDEXING === '1';
   return {
     rules: isProd
-      ? [{ userAgent: '*', allow: '/', disallow: ['/cart', '/search', '/api/', '/*?*variant=', '/collections/*+*', '/collections/*%2B*', '/collections/*sort_by*'] }]
+      ? [{ userAgent: '*', allow: '/', disallow: ['/admin', '/cart', '/search', '/api/', '/*?*variant=', '/collections/*+*', '/collections/*%2B*', '/collections/*sort_by*'] }]
       : [{ userAgent: '*', disallow: '/' }],
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

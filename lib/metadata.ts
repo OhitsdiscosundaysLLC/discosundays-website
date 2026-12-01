@@ -7,7 +7,7 @@ const decode = (s: string) =>
 
 const abs = (u?: string) => (!u ? undefined : u.startsWith('http') ? u : SITE_URL + (u.startsWith('/') ? u : '/' + u));
 
-export function pageMetadata(page: PageContent): Metadata {
+export function pageMetadata(page: PageContent & { seo?: { noindex?: boolean } }): Metadata {
   const canonicalPath = page.canonical || page.path;
   const enPath = page.lang === 'es' ? canonicalPath.replace(/^\/es(?=\/|$)/, '') || '/' : canonicalPath;
   const esPath = enPath === '/' ? '/es' : '/es' + enPath;
@@ -33,6 +33,7 @@ export function pageMetadata(page: PageContent): Metadata {
       description: page.twitter.description ? decode(page.twitter.description) : undefined,
     },
     icons: { icon: '/shop/files/NEWSTUFFDESIGN.png' },
+    ...(page.seo?.noindex ? { robots: { index: false, follow: true } } : {}),
     other: Object.fromEntries(
       Object.entries(og).filter(([k]) => k === 'type' && !['website', 'article'].includes(og.type) || k.startsWith('price:')).map(([k, v]) => ['og:' + k, v]),
     ),

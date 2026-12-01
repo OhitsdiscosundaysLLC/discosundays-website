@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import routes from '@/content/routes.json';
 import { optimizeHtml } from './media';
-import { BOOKING_RULES, fixSquareLinks } from './square';
+import { DEFAULT_BOOKING, fixSquareLinks, type BookingConfig } from './square';
 
 export type PageContent = {
   path: string;
@@ -85,28 +85,52 @@ function hasMainProduct(url: string): boolean {
 }
 function fixQuickAddOpeners(html: string): string {
   return html.replace(/<button\b([^>]*\bdata-product-url="([^"]+)"[^>]*)>/g, (m, attrs: string, url: string) =>
-    hasMainProduct(url) ? m : `<button${attrs} data-ds-open-page="${url}">`);
+    hasMainProduct(url) || attrs.includes('data-ds-open-page') ? m : `<button${attrs} data-ds-open-page="${url}">`);
+}
+
+/**
+ * Everything applied to a page's theme HTML before it is served: optimized media, Square booking links, theme
+ * fixes and service-page clean-up. Idempotent, so it is applied both to stored pages and to pages edited in the
+ * admin (whose sections may already contain transformed markup).
+ */
+export function transformPage(page: PageContent, booking: BookingConfig = DEFAULT_BOOKING): PageContent {
+  const out = { ...page };
+  out.html = fixQuickAddOpeners(fixThemeDefects(fixSquareLinks(optimizeHtml(page.html), booking)));
+  // Services book on Square: their product pages drop shopping-only details (quantity, Shop Pay instalments,
+  // "+ Free Shipping"). Merchandise pages are unchanged.
+  const ph = page.path.match(/^(?:\/es)?\/products\/([^/?#]+)/);
+  if (ph && booking.rules[decodeURIComponent(ph[1])]) {
+    if (!/\bds-square-service\b/.test(out.bodyClass || '')) out.bodyClass = `${out.bodyClass || ''} ds-square-service`.trim();
+    out.html = out.html.replace(/<p>\+ Free Shipping<\/p>/g, '');
+  }
+  return out;
+}
+
+/** The page as captured from Shopify (before transforms), for the admin's "start from the original" and seeding. */
+export function rawFilePage(p: string): PageContent | null {
+  const file = ROUTES[p] ?? ROUTES[decodeURIComponent(p)] ?? findLoose(p);
+  if (!file) return null;
+  return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', file.replace(/^content\//, '')), 'utf8')) as PageContent;
 }
 
 const cache = new Map<string, PageContent>();
 function load(file: string): PageContent {
   if (!cache.has(file)) {
     const page = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', file.replace(/^content\//, '')), 'utf8')) as PageContent;
-    page.html = fixQuickAddOpeners(fixThemeDefects(fixSquareLinks(optimizeHtml(page.html))));
-    // Services book on Square: their product pages drop shopping-only details (quantity, Shop Pay instalments,
-    // "+ Free Shipping"). Merchandise pages are unchanged.
-    const ph = page.path.match(/^(?:\/es)?\/products\/([^/?#]+)/);
-    if (ph && BOOKING_RULES[decodeURIComponent(ph[1])]) {
-      page.bodyClass = `${page.bodyClass || ''} ds-square-service`.trim();
-      page.html = page.html.replace(/<p>\+ Free Shipping<\/p>/g, '');
-    }
-    cache.set(file, page);
+    cache.set(file, transformPage(page));
   }
   return cache.get(file)!;
 }
 
 export function getPage(slug: string[] | undefined, lang: Lang): PageContent | null {
   const p = shopifyPathFor(slug, lang);
+  return getFilePage(p);
+}
+
+export { shopifyPathFor };
+
+/** The stored (Shopify-captured) page at a path, transformed. */
+export function getFilePage(p: string): PageContent | null {
   const file = ROUTES[p] ?? ROUTES[decodeURIComponent(p)] ?? findLoose(p);
   return file ? load(file) : null;
 }

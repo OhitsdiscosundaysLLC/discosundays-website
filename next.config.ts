@@ -3,7 +3,9 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   trailingSlash: false,
   experimental: { globalNotFound: true },
-  outputFileTracingIncludes: { '/**': ['./content/**/*'] },
+  outputFileTracingIncludes: { '/**': ['./content/**/*', './app/islands.css'] },
+  // Local development database (WASM Postgres); production uses Neon over HTTP.
+  serverExternalPackages: ['@electric-sql/pglite'],
   async redirects() {
     return [
       // Redirects that exist on the live Shopify store

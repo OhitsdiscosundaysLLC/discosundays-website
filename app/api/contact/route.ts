@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { formsSettings } from '@/lib/cms/forms';
 import { confirmationEmail, emailConfig, notificationEmail, sendEmail, type Attachment, type FormKind } from '@/lib/email';
 
 export const runtime = 'nodejs';
@@ -86,7 +87,13 @@ export async function POST(req: Request) {
   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
   if (limited(ip)) return err(429, 'Too many submissions. Please try again in a few minutes.', 'rate_limited');
 
-  const cfg = emailConfig();
+  const cfg = { ...emailConfig() };
+  // Recipients, auto-reply and messages managed in the admin (Forms & Integrations); the API key never leaves the server.
+  const fs_ = await formsSettings();
+  const custom = (fs_.recipients?.[kind] || '').split(',').map((x) => x.trim()).filter((x) => EMAIL_RE.test(x));
+  if (custom.length) cfg.to = custom;
+  if (typeof fs_.autoReply === 'boolean') cfg.autoReply = fs_.autoReply;
+  const okMsg = fs_.messages?.[lang]?.ok || undefined;
   if (!cfg.key) {
     console.error('[contact] RESEND_API_KEY is not set; form delivery is disabled');
     return err(503, 'Form delivery is not configured', 'not_configured');
@@ -99,7 +106,7 @@ export async function POST(req: Request) {
       // Only after the sending domain is verified (onboarding@resend.dev cannot email visitors).
       await sendEmail({ to: [email], from: cfg.from, ...confirmationEmail(kind, lang) }).catch((e) => console.error('[contact] auto-reply failed', e));
     }
-    return NextResponse.json({ ok: true, id: sent.id });
+    return NextResponse.json({ ok: true, id: sent.id, ...(okMsg ? { message: okMsg } : {}) });
   } catch (e) {
     console.error('[contact] delivery failed', e);
     return err(502, 'Delivery failed', 'delivery_failed');
