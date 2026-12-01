@@ -61,10 +61,11 @@ Code:
 | 1 Hour Full Production Session | — | Full Production Session | "Regular" | `G7RACDY3ZCZJVUV3NVY2IUVR` |
 | Book Engineering Session | 1–8 Hours | Engineering Session | "1 Hour" … "8 Hours" | `OAUOZQSYEJ3WYMAZZ76VBI5G` |
 | Custom Beat Making Service | — | Custom Beat Making Service ($150) | — | `VBPMKUXNZJZY4KZENS2PCDKR` |
-| Rehearsal Space | 1–8 Hours | Rehearsal Space \| Space Rental | "1 Hour" … "8 Hour" | `ZQEFZXQ6FZZL67BMLGZDNS7W` |
+| Rehearsal Space | 1, 3–8 Hours | Rehearsal Space \| Space Rental | "1 Hour", "3 Hours" … "8 Hour" | `ZQEFZXQ6FZZL67BMLGZDNS7W` |
+| | 2 Hours | Rehearsal Space \| Space Rental (visitor picks the length: Square no longer has a 2-hour option) | — | `ZQEFZXQ6FZZL67BMLGZDNS7W` |
 | Consultation Session | 30 Minutes | Consultation Session ($50 · 30 min) | — | `PE3WIZC2VCZQD26L3AF7VOGN` |
 | | 1 Hour | — | no 1-hour consultation on Square | — |
-| Post Production & Sound Design | all (1–8 Hours) | Post Production & Sound Design ($150 · 5 hr), on booking site `fk5phm6o38fjpy` | — | `RIJSZM4DEF4XUVMPQBNMEE3W` |
+| Post Production & Sound Design | all (1–8 Hours) | Post Production & Sound Design ($150 · 1 hr), on booking site `fk5phm6o38fjpy` | — | `RIJSZM4DEF4XUVMPQBNMEE3W` |
 | Services page: "Disco Sundays Unlimited Studio Membership Plan" | — | Disco Sundays Unlimited membership | — | `VHW4XWH3IKLBXRJUNNBC37MQ` |
 | Services page: "Premium Membership Package" | — | Creator Membership / Personal Audio Engineer Plan ($250) | — | `5BUHF6IGSFB5TAN6X7AERV7J` |
 | Services page: "Book Your Appointment with Square" | — | full services list (generic on purpose) | — | — |
@@ -85,11 +86,13 @@ Square is the booking source of truth: the customer pays the Square price. Websi
 | Engineering Session | $50, $90, $135, $180, $225, $270, $315, $360 (1–8 h) | $50, $100, $150, $200, $250, $300, $350, $400 |
 | Mastering | $50 (30 min), $100 (1 h), $150 (1.5 h), $200 (2 h), $250 (3 h) | one service, $50 · 2 hr |
 | Podcasting / Voice-Over | $75/hr for both | Video Podcasting $100 · 1 hr; Voice-Over $60 · 1 hr |
-| Recording Session 8 Hours | $480 | "8 Hours" option priced **$0.00**, so not linked until it is fixed |
+| Recording Session 8 Hours | $480 | now matches ("8 Hours" $480 · 8 hr) and is linked |
 | Recording Session 9–10 Hours | $540 / $600 | no option |
-| Rehearsal Space 2 Hours | $100 | price matches, but the Square option's duration is set to **30 min** |
+| Rehearsal Space 2 Hours | $100 | Square no longer has a 2-hour option (1, 3–8 hours only); the button opens the service so the visitor picks a length |
+| Rehearsal Space (all) | "Price varies" | Square now shows "Price varies · 1 hr+" |
+| Live Performance Session | — | Square shows "Price varies upon number of songs · 1 hr" |
 | Consultation 1 Hour | $100 | no option (Square has 30 min only) |
-| Post Production & Sound Design | $150/hr, 1–8 hours | one service, $150 · 5 hr, only on the second booking site |
+| Post Production & Sound Design | $150/hr, 1–8 hours | one service, $150 · 1 hr, only on the second booking site |
 | Mixing, Video Podcasting, Crash Test | Mixing $75 · 1 hr; Video Podcasting $100 · 1 hr; Crash Test $75 · 1 hr (main site) | the second site shows newer settings for the same services: Mixing "Regular $75 / 2 hours $150"; Video Podcasting and Crash Test "Price varies" |
 | Creator Membership | — | listed **twice**: `5BUHF6IGSFB5TAN6X7AERV7J` ($250 · 4 hr, linked from the website) and `VN6NGGAFA67BIQRLN2ZEJNHP` ("200" · 4 hr) |
 
@@ -101,3 +104,15 @@ Square services the website does not sell are still reachable through the genera
 Any of the rows above becomes a one-line change in `BOOKING_RULES` once it is fixed in Square. If you want every button to
 use the second booking site (`fk5phm6o38fjpy`), that is also a one-line change (`SQUARE_BOOKING_BASE`). Note that the
 Live Performance Session (`4KETI3UTKIT76B7Q33UFEKCB`) is listed only on the main site.
+
+## Re-verification 2026-11-30 (live Square, both booking sites)
+
+All 57 services on both booking sites (`rot9qejuixvuzc`: 26, `fk5phm6o38fjpy`: 31) were opened one by one; the result
+is saved in `content/square-catalog.json` (name, price, category, options, address) and is what the dashboard's
+**Services & Shop** page checks mappings against. Every one of the 17 services the website links to resolves to its own
+service page with the expected name. Changes found since the previous check, and what was done (nothing on Square was changed):
+- Recording Session "8 Hours" is now $480 · 8 hr (was $0.00) → the website's 8-hour option now opens it.
+- Rehearsal Space no longer has a "2 Hours" option → the website's 2-hour option opens the Rehearsal Space service (no preselected option).
+- Rehearsal Space shows "Price varies · 1 hr+"; Post Production & Sound Design shows $150.00 · 1 hr; Live Performance shows
+  "Price varies upon number of songs · 1 hr" → display text in the booking settings updated to match.
+- Recording Session no longer lists a "3 Hours" option; the website's 3-hour option already uses the separate "3 Hour Session".
