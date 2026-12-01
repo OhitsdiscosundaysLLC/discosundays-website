@@ -8,7 +8,7 @@ export class HttpError extends Error {
 }
 export const bad = (msg: string, extra?: Record<string, unknown>) => new HttpError(400, msg, extra);
 
-export async function audit(user: AdminUser | null, action: string, entity = '', entityId = '', detail?: unknown) {
+export async function audit(user: AdminUser | null, action: string, entity = '', entityId: string | number = '', detail?: unknown) {
   await q(`insert into audit_log(user_id, user_email, action, entity, entity_id, detail) values ($1,$2,$3,$4,$5,$6::jsonb)`,
     [user?.id ?? null, user?.email ?? null, action, entity, String(entityId), json(detail ?? null)]);
 }
