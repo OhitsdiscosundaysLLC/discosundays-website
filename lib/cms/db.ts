@@ -25,6 +25,7 @@ async function makeDriver(): Promise<Driver> {
   const mod = '@electric-sql/pglite';
   const { PGlite } = (await import(/* webpackIgnore: true */ mod)) as typeof import('@electric-sql/pglite');
   const dir = process.env.CMS_PGLITE_DIR || `${process.cwd()}/.data/pglite`;
+  (await import('node:fs')).mkdirSync(dir, { recursive: true });
   const pg = new PGlite(dir);
   await pg.waitReady;
   return { query: async (text, params = []) => (await pg.query(text, params as never[])).rows as never };
