@@ -5,7 +5,7 @@ import { listPaths } from '@/lib/content';
 import { DEFAULT_BOOKING, type BookingConfig } from '@/lib/square';
 import type { AdminUser } from './auth';
 import { q } from './db';
-import { defaultGlobal, getEditable, getRow, publish, saveDraft } from './pages';
+import { defaultGlobal, revalidate, getEditable, getRow, publish, saveDraft } from './pages';
 import type { PageDoc } from './public';
 import { getSetting, globalKey, setSetting, type GlobalBlock } from './settings';
 
@@ -147,6 +147,7 @@ export async function rewriteSite(fn: (html: string) => string, user: AdminUser,
       changed.push(`${kind} (${lang})`);
     }
   }
+  if (publishNow && changed.some((c) => c.endsWith(')'))) revalidate([], true);
   return changed;
 }
 

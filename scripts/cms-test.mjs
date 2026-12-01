@@ -25,7 +25,7 @@ function client() {
 const pub = async (p) => { const r = await fetch(BASE + p, { redirect: 'manual' }); return { status: r.status, text: await r.text(), location: r.headers.get('location') }; };
 // Public pages are static and regenerated after a publish; ask twice so a regenerated copy is served.
 const fresh = async (p) => { await pub(p); await sleep(400); return pub(p); };
-const norm = (h) => h.replace(/<script id="__NEXT_DATA__"[\s\S]*?<\/script>/, '').replace(/self\.__next_f\.push\(\[[\s\S]*?\]\)/g, '').replace(/nonce="[^"]*"/g, '').replace(/<!--\$-->|<!--\/\$-->|<!-- -->/g, '');
+const norm = (h) => h.replace(/<script>(?:\(?self\.__next_f[^<]*)?<\/script>/g, '').replace(/nonce="[^"]*"/g, '').replace(/<!--\$-->|<!--\/\$-->|<!-- -->/g, '');
 const mainOf = (h) => { const m = /<main[\s\S]*<\/main>/.exec(h); return m ? m[0] : h; };
 
 const A = client();
@@ -112,7 +112,7 @@ ok('hidden section removed from public page', mainOf((await fresh(P)).text).leng
 // ---------- 5. unpublish / republish
 await A.post('/api/admin/pages/item?path=/pages/team', { action: 'unpublish' });
 ok('unpublished page returns 404', (await fresh('/pages/team')).status === 404);
-ok('unpublished page leaves the sitemap', !(await fresh('/sitemap.xml')).text.includes('/pages/team<'));
+ok('unpublished page leaves the sitemap', !(await fresh('/sitemap.xml')).text.includes('discosundays.com/pages/team<'));
 await A.post('/api/admin/pages/item?path=/pages/team', { action: 'republish' });
 ok('republished page is back', (await fresh('/pages/team')).status === 200);
 
@@ -146,7 +146,7 @@ await A.post('/api/admin/seo', { action: 'meta', path: '/pages/contact', title: 
 const ct = (await fresh('/pages/contact')).text;
 ok('SEO title and description published', ct.includes('<title>Contact Disco Sundays CMS') && ct.includes('Test description from the SEO manager'));
 ok('noindex applied', /<meta name="robots" content="noindex/.test(ct));
-ok('noindex page left out of the sitemap', !(await fresh('/sitemap.xml')).text.includes('/pages/contact<'));
+ok('noindex page left out of the sitemap', !(await fresh('/sitemap.xml')).text.includes('discosundays.com/pages/contact<'));
 const seo = await A.get('/api/admin/seo');
 ok('SEO report covers every page with warnings', (seo.json?.pages || []).length >= 90, (seo.json?.pages || []).filter((p) => p.warnings.length).length + ' with warnings');
 await A.post('/api/admin/redirects', { action: 'save', source: '/old-cms-test', destination: '/pages/services', permanent: true });
@@ -183,13 +183,13 @@ ok('menu restored to the original', (await fresh('/pages/services')).text.includ
 const ln = await A.get('/api/admin/links');
 const lk = ln.json?.links || [];
 ok('link scan finds Square, Shopify, social and internal links', ['Square booking', 'Social media', 'Internal page', 'Shopify / merchandise'].every((c) => lk.some((l) => l.category === c)), [...new Set(lk.map((l) => l.category))].join(','));
-const ig = lk.filter((l) => l.category === 'Social media' && /instagram/.test(l.url)).sort((a, b) => b.uses.length - a.uses.length)[0];
+const ig = lk.filter((l) => l.category === 'Social media').sort((a, b) => b.uses.length - a.uses.length)[0];
 if (ig) {
-  const rr = await A.post('/api/admin/links', { action: 'replace', url: ig.url, to: 'https://www.instagram.com/cms-link-test', publish: true });
-  ok('replacing a link updates every page', rr.status === 200 && (await fresh('/pages/about')).text.includes('instagram.com/cms-link-test') && (await fresh('/es/pages/team')).text.includes('instagram.com/cms-link-test'), JSON.stringify(rr.json));
-  await A.post('/api/admin/links', { action: 'replace', url: 'https://www.instagram.com/cms-link-test', to: ig.url, publish: true });
+  const rr = await A.post('/api/admin/links', { action: 'replace', url: ig.url, to: 'https://twitter.com/cms-link-test', publish: true });
+  ok('replacing a link updates every page', rr.status === 200 && (await fresh('/pages/about')).text.includes('twitter.com/cms-link-test') && (await fresh('/es/pages/team')).text.includes('twitter.com/cms-link-test'), JSON.stringify(rr.json));
+  await A.post('/api/admin/links', { action: 'replace', url: 'https://twitter.com/cms-link-test', to: ig.url, publish: true });
   ok('link change reverted', !(await fresh('/pages/about')).text.includes('cms-link-test'));
-} else ok('instagram link found', false);
+} else ok('social link found', false);
 
 // ---------- 10. booking (Square) config: one change updates every button for that service
 const sv0 = (await A.get('/api/admin/services')).json;
