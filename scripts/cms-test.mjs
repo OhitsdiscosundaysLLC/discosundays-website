@@ -202,6 +202,11 @@ const mp = (await fresh('/products/mastering')).text;
 ok('booking config is delivered to the page', mp.includes('id="ds-booking"') && mp.includes('Book mastering (CMS test)'));
 const bad = structuredClone(cfg); bad.services[Object.keys(bad.services)[0]].url = 'https://example.com/not-square';
 ok('invalid Square address refused', (await A.post('/api/admin/services', { action: 'save', config: bad })).status === 400);
+const mixUrl = sv0.config.services.MIXING.url, altUrl = mixUrl.replace(/[A-Z0-9]+$/, 'TESTSERVICE123');
+const lm = await A.post('/api/admin/links', { action: 'replace', url: mixUrl, to: altUrl, publish: true });
+ok('Link Manager: replacing a Square service URL updates the booking buttons too', lm.status === 200 && (lm.json?.changed || []).some((c) => c.startsWith('booking:')) && (await fresh('/products/mixing-session')).text.includes('TESTSERVICE123') && (await fresh('/es/products/mixing-session')).text.includes('TESTSERVICE123'), JSON.stringify(lm.json));
+await A.post('/api/admin/links', { action: 'replace', url: altUrl, to: mixUrl, publish: true });
+ok('Link Manager: Square URL change reverted', !(await fresh('/products/mixing-session')).text.includes('TESTSERVICE123'));
 await A.post('/api/admin/services', { action: 'reset' });
 ok('booking settings reset to the verified defaults', !(await fresh('/products/mastering')).text.includes('id="ds-booking"'));
 
