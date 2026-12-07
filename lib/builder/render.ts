@@ -84,7 +84,8 @@ export function renderTree(root: BNode, ctx: Ctx): { html: string; css: string }
   const r = (n: BNode): string => {
     const def = EL[n.type]; if (!def) return '';
     const kids = def.container ? (n.children || []).map(r).join('') : '';
-    css += nodeCss(n.id, mergeStyles(def.styles, n.styles), def.container === 'flex' ? 'flex' : def.container === 'grid' ? 'grid' : undefined);
+    const disp = def.container === 'flex' || def.display === 'flex' ? 'flex' : def.container === 'grid' || def.display === 'grid' ? 'grid' : undefined;
+    css += nodeCss(n.id, mergeStyles(def.styles, n.styles), disp);
     const fam = def.container === 'flex' ? ' dsb-flex' : def.container === 'grid' ? ' dsb-grid' : '';
     const attrs = `class="b-${n.id} dsb-${def.id}${fam}" data-b-id="${n.id}"`;
     try { return def.render(n, attrs, kids, ctx); } catch (e) { console.error('[builder] render', n.type, (e as Error).message); return ''; }
@@ -130,7 +131,10 @@ export const BASE_CSS = `
 .dsb .dsb-section[data-scheme=soft]{background-color:var(--ds-soft)}
 .dsb .dsb-section[data-scheme=inverse]{background-color:var(--ds-ink);color:#fff}
 .dsb .dsb-section[data-scheme=accent]{background-color:var(--ds-accent);color:#fff}
-.dsb .dsb-section[data-scheme=inverse] :is(h1,h2,h3,h4,.h0,.h1,.h2,.h3,.h4,a:not(.button)),.dsb .dsb-section[data-scheme=accent] :is(h1,h2,h3,h4,.h0,.h1,.h2,.h3,.h4,a:not(.button)){color:#fff}
+.dsb .dsb-section{color:var(--ds-ink)}
+.dsb .dsb-section[data-scheme=inverse],.dsb .dsb-section[data-scheme=accent]{color:#fff}
+.dsb :is(h1,h2,h3,h4,h5,.h0,.h1,.h2,.h3,.h4,p,li,dd,dt,address,figcaption,blockquote,summary,caption,th,td,small,b){color:inherit}
+.dsb a:not(.button){color:inherit}
 .dsb .dsb-in{position:relative;display:flex;flex-direction:column;gap:2rem}
 .dsb .dsb-narrow{max-width:76rem}
 .dsb .dsb-full{padding:0}
@@ -230,6 +234,7 @@ export const BASE_CSS = `
 .dsb .dsb-promo{position:relative;display:grid;overflow:hidden;color:#fff}.dsb .dsb-promo>img,.dsb .dsb-promo>.dsb-ph{grid-area:1/1;min-height:inherit}
 .dsb .dsb-promo-c{grid-area:1/1;position:relative;display:flex;flex-direction:column;gap:1.4rem;justify-content:center;padding:4rem;background:linear-gradient(90deg,rgb(0 0 0/.6),transparent)}.dsb .dsb-promo-c .h1{color:#fff;max-width:18ch}
 .dsb .dsb-ann{margin:0}.dsb .dsb-ann a{color:inherit;text-decoration:underline}
+.dsb .dsb-gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .dsb .dsb-gal figure,.dsb .dsb-row figure{margin:0;overflow:hidden;border-radius:var(--ds-r-media)}
 .dsb .dsb-gal:not([data-ratio=auto]) img{aspect-ratio:var(--ar,1/1)}
 .dsb .dsb-row{display:flex;gap:1.2rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.8rem}.dsb .dsb-row figure{flex:0 0 clamp(22rem,30vw,36rem);scroll-snap-align:start}.dsb .dsb-row img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}

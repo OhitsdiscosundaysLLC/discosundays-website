@@ -14,6 +14,8 @@ export type ElementDef = {
   styles?: StyleMap;
   /** container layout; children render inside */
   container?: 'block' | 'flex' | 'grid';
+  /** layout of a non-container element whose items are laid out by Style settings (e.g. galleries) */
+  display?: 'flex' | 'grid';
   /** element ids allowed as children ('*' = any except section) */
   accepts?: string[] | '*';
   render: (n: BNode, a: string, kids: string, c: Ctx) => string;
@@ -277,7 +279,7 @@ const marketing: ElementDef[] = [
 ];
 
 const galleries: ElementDef[] = [
-  { id: 'standard-grid-gallery', label: 'Image grid', cat: 'gallery', desc: 'Images in an even grid (set columns per device in Style).', fields: [{ key: 'images', label: 'Images', type: 'list', maxItems: 48, fields: [F.img(), F.alt(), F.text('caption', 'Caption', 160)] }, F.sel('ratio', 'Shape', [['1-1', 'Square'], ['4-3', '4:3'], ['3-4', 'Portrait'], ['auto', 'Original']])],
+  { id: 'standard-grid-gallery', label: 'Image grid', cat: 'gallery', display: 'grid', desc: 'Images in an even grid (set columns per device in Style).', fields: [{ key: 'images', label: 'Images', type: 'list', maxItems: 48, fields: [F.img(), F.alt(), F.text('caption', 'Caption', 160)] }, F.sel('ratio', 'Shape', [['1-1', 'Square'], ['4-3', '4:3'], ['3-4', 'Portrait'], ['auto', 'Original']])],
     defaults: { images: [], ratio: '1-1' }, styles: { base: { columns: 3, gap: 12 }, t: { columns: 2 }, m: { columns: 2, gap: 8 } },
     render: (n, a) => `<div ${a.replace('class="', 'class="dsb-gal ')} data-ratio="${t(n.props.ratio)}">${list(n.props, 'images').map((i) => `<figure>${img(i.src, i.alt)}${s(i, 'caption') ? `<figcaption class="dsb-cap">${t(i.caption)}</figcaption>` : ''}</figure>`).join('') || '<div class="dsb-ph">Add images</div>'}</div>` },
   { id: 'horizontal-scrolling-gallery', label: 'Scrolling image row', cat: 'gallery', desc: 'A row of images that scrolls sideways (swipe on phones).', fields: [{ key: 'images', label: 'Images', type: 'list', maxItems: 30, fields: [F.img(), F.alt()] }], defaults: { images: [] },
