@@ -24,7 +24,8 @@ for (const t of info.templates.filter((x) => x.id !== 'blank')) {
     if (n.type === 'pricing-card') { p.price = '$—'; p.features = [{ text: 'Feature one' }, { text: 'Feature two' }]; p.service = svc[0]; }
     (n.children || []).forEach(walk); };
   walk(seg.tree);
-  doc.segments.splice(at, 0, seg);
+  doc.segments.splice(at + (doc._n = (doc._n || 0) + 1) - 1, 0, seg);
 }
+delete doc._n;
 await call('PUT', '/api/admin/pages/item?path=' + encodeURIComponent(P), { doc });
 console.log(JSON.stringify(await call('POST', '/api/admin/pages/item?path=' + encodeURIComponent(P), { action: 'publish', note: 'showcase' })));

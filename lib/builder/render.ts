@@ -110,9 +110,19 @@ export function bindBooking(html: string, booking: { base: string; services: Rec
   });
 }
 
+/** Every builder section carries the shared styles so it renders on its own (editor, previews); on served pages only the first copy is kept. */
+export function dedupeBuilderCss(html: string): string {
+  const k = TOKENS_CSS + BASE_CSS; const i = html.indexOf(k);
+  if (i < 0) return html;
+  const j = i + k.length; return html.slice(0, j) + html.slice(j).split(k).join('');
+}
+
 /* Shared styles for builder families (uses theme classes for type/buttons; the theme's 1rem = 10px). */
 export const BASE_CSS = `
 .dsb{position:relative}
+.dsb .dsb-section,.dsb .dsb-in{text-align:left}
+.dsb ul li::before,.dsb ol li::before{content:none!important;display:none!important}
+.dsb .dsb-il,.dsb .dsb-social,.dsb .dsb-steps{list-style:none}
 .dsb [data-b-id]{box-sizing:border-box;min-width:0}
 .dsb .dsb-flex{display:flex;flex-direction:column}
 .dsb .dsb-grid{display:grid;grid-template-columns:minmax(0,1fr)}

@@ -173,7 +173,9 @@ export function nodeCss(id: string, sm: StyleMap | undefined, display?: 'flex' |
   for (const b of BREAKPOINTS) {
     const p = sm[b.key]; if (!p) continue;
     const body = decl(p, display); if (!body) continue;
-    css += b.max ? `@media (max-width:${b.max}px){.dsb .b-${id}{${body}}}` : `.dsb .b-${id}{${body}}`;
+    // tripled class: element settings always win over the shared family styles (which repeat in every builder section)
+    const sel = `.dsb .b-${id}.b-${id}.b-${id}`;
+    css += b.max ? `@media (max-width:${b.max}px){${sel}{${body}}}` : `${sel}{${body}}`;
   }
   return css;
 }

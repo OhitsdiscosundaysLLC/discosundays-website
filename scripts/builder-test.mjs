@@ -87,7 +87,7 @@ ok('a builder section must start with a Section', root.json?.tree === null);
 
 // responsive CSS
 const resp = await render(S([{ id: 'g1', type: 'grid-container', props: {}, styles: { base: { columns: 4 }, t: { columns: 2 }, m: { columns: 1, hide: true } }, children: [] }]));
-ok('responsive: per-device styles compile to media queries', /\.dsb \.b-g1\{[^}]*repeat\(4/.test(resp.json.html) && /max-width:1023px\)\{\.dsb \.b-g1\{[^}]*repeat\(2/.test(resp.json.html) && /max-width:749px\)\{\.dsb \.b-g1\{[^}]*display:none!important/.test(resp.json.html), resp.json?.html?.slice(0, 300));
+ok('responsive: per-device styles compile to media queries', /\.dsb \.b-g1\.b-g1\.b-g1\{[^}]*repeat\(4/.test(resp.json.html) && /max-width:1023px\)\{\.dsb \.b-g1\.b-g1\.b-g1\{[^}]*repeat\(2/.test(resp.json.html) && /max-width:749px\)\{\.dsb \.b-g1\.b-g1\.b-g1\{[^}]*display:none!important/.test(resp.json.html), resp.json?.html?.slice(0, 300));
 
 // booking binding
 const svc = SVCS[0]?.key;
@@ -114,6 +114,7 @@ const pubr = await call('POST', '/api/admin/pages/item?path=' + encodeURICompone
 ok('publish', pubr.status === 200, pubr.text);
 const live = await fresh(P);
 ok('published builder content is public', live.status === 200 && live.text.includes('Builder persistence marker') && live.text.includes('data-ds-builder'), live.status);
+ok('served page carries the shared builder styles once', (live.text.match(/--ds-r-media:10px/g) || []).length === 1);
 ok('public booking button points at Square', (live.text.match(/<a\b[^>]*data-ds-booking=[^>]*>/g) || []).some((a) => /href="https:\/\/book\.squareup\.com\/appointments\/[^"]+\/services\/[A-Z0-9]{24}"/.test(a)));
 ok('public page keeps the site header and footer', /shopify-section-[^"]*__header/.test(live.text) && /footer/i.test(live.text));
 const pv = await call('GET', '/cms-preview?path=' + encodeURIComponent(P));
