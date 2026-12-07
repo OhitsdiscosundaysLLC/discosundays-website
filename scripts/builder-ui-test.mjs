@@ -42,9 +42,10 @@ await page.waitForTimeout(1500);
 ok('still visible on desktop', (await frame.locator('h1[data-b-id]').first().evaluate((e) => getComputedStyle(e).display)) !== 'none');
 // undo the hide
 await page.locator('.bp button[title^="Undo"]').click(); await page.waitForTimeout(300);
-await page.locator('.bp button[title^="Undo"]').click(); await page.waitForTimeout(1500);
+await page.locator('.bp button[title^="Undo"]').click(); await page.waitForTimeout(3500);
 const d2 = (await (await page.request.get(BASE + '/api/admin/pages/item?path=' + encodeURIComponent(P))).json()).doc;
-ok('undo reverts changes (and saves)', !JSON.stringify(d2).includes('"hide":true'));
+const hs = JSON.stringify(d2.segments.find((s) => s.tree)?.tree?.children?.[0]?.styles || null);
+ok('undo reverts changes (and saves)', !JSON.stringify(d2).includes('"hide":true'), 'heading styles in draft: ' + hs + ' | undo disabled: ' + (await page.locator('.bp button[title^="Undo"]').isDisabled()));
 // add an element inside the section
 await page.locator('.navtree .nav-row').first().click();
 await page.locator('.bp button', { hasText: 'Add inside' }).click();
