@@ -92,7 +92,7 @@ ok('responsive: per-device styles compile to media queries', /\.dsb \.b-g1\{[^}]
 // booking binding
 const svc = SVCS[0]?.key;
 const bk = await render(S([{ id: 'k1', type: 'booking-button', props: { service: svc, label: 'Book it' } }, { id: 'k2', type: 'booking-button', props: { service: 'no-such-service', label: 'Missing' } }]));
-ok('booking button opens that service’s Square page', new RegExp(`data-ds-booking="${svc}"[^>]*href="https://book\\.squareup\\.com/appointments/[a-z0-9]+/location/[A-Z0-9]+/services/[A-Z0-9]{24}"`).test(bk.json.html), bk.json?.html?.match(/<a[^>]*data-ds-booking[^>]*>/g)?.join(' '));
+ok('booking button opens that service’s Square page', (bk.json.html.match(/<a\b[^>]*data-ds-booking=[^>]*>/g) || []).some((a) => a.includes(`data-ds-booking="${svc}"`) && /href="https:\/\/book\.squareup\.com\/appointments\/[a-z0-9]+\/location\/[A-Z0-9]+\/services\/[A-Z0-9]{24}"/.test(a)), bk.json?.html?.match(/<a[^>]*data-ds-booking[^>]*>/g)?.join(' '));
 ok('unknown booking service falls back to the general booking page and warns', /data-ds-booking="no-such-service"[^>]*href="https:\/\/book\.squareup\.com\/[^"]*\/services"/.test(bk.json.html) && bk.json.issues.some((i) => /no longer exists/.test(i.message)));
 
 // page flow: create, save (browser html ignored), publish, public render, versions
@@ -114,7 +114,7 @@ const pubr = await call('POST', '/api/admin/pages/item?path=' + encodeURICompone
 ok('publish', pubr.status === 200, pubr.text);
 const live = await fresh(P);
 ok('published builder content is public', live.status === 200 && live.text.includes('Builder persistence marker') && live.text.includes('data-ds-builder'), live.status);
-ok('public booking button points at Square', /data-ds-booking="[^"]+"[^>]*href="https:\/\/book\.squareup\.com\//.test(live.text));
+ok('public booking button points at Square', (live.text.match(/<a\b[^>]*data-ds-booking=[^>]*>/g) || []).some((a) => /href="https:\/\/book\.squareup\.com\/appointments\/[^"]+\/services\/[A-Z0-9]{24}"/.test(a)));
 ok('public page keeps the site header and footer', /shopify-section-[^"]*__header/.test(live.text) && /footer/i.test(live.text));
 const pv = await call('GET', '/cms-preview?path=' + encodeURIComponent(P));
 ok('preview renders the builder section', pv.status === 200 && pv.text.includes('Builder persistence marker'));

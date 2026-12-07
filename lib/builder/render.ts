@@ -39,7 +39,7 @@ export function cleanTree(tree: unknown, opts: { services?: Set<string> } = {}):
     if (!raw || typeof raw !== 'object') return null;
     const r = raw as Record<string, unknown>;
     const def = EL[String(r.type)];
-    let id = typeof r.id === 'string' && /^[a-z0-9]{3,24}$/i.test(r.id) ? r.id : '';
+    let id = typeof r.id === 'string' && /^[a-z0-9]{1,24}$/i.test(r.id) ? r.id : '';
     if (!def) { issues.push({ id, level: 'error', message: `Unknown element “${String(r.type)}” was removed.` }); return null; }
     if (++count > MAX_NODES) { issues.push({ id, level: 'error', message: `A section can hold at most ${MAX_NODES} elements.` }); return null; }
     if (depth > MAX_DEPTH) { issues.push({ id, level: 'error', message: 'Elements are nested too deeply.' }); return null; }
