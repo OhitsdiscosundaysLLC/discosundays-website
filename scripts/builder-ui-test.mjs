@@ -47,12 +47,13 @@ const d2 = (await (await page.request.get(BASE + '/api/admin/pages/item?path=' +
 const hs = JSON.stringify(d2.segments.find((s) => s.tree)?.tree?.children?.[0]?.styles || null);
 ok('undo reverts changes (and saves)', !JSON.stringify(d2).includes('"hide":true'), 'heading styles in draft: ' + hs + ' | undo disabled: ' + (await page.locator('.bp button[title^="Undo"]').isDisabled()));
 // add an element inside the section
+const q0 = await frame.locator('figure.dsb-quote').count();
 await page.locator('.navtree .nav-row').first().click();
 await page.locator('.bp button', { hasText: 'Add inside' }).click();
 await page.locator('.modal input[placeholder^="Search"]').fill('quote');
 await page.locator('.modal button.card', { hasText: 'Quote' }).first().click();
 await page.waitForTimeout(1800);
-ok('adding an element from the library', (await frame.locator('figure.dsb-quote').count()) === 1 && (await page.locator('.navtree').textContent()).includes('Quote'));
+ok('adding an element from the library', (await frame.locator('figure.dsb-quote').count()) === q0 + 1 && (await page.locator('.navtree').textContent()).includes('Quote'));
 // list field: add an item to a bulleted list via duplicate/delete buttons — use the navigator to select the paragraph and duplicate it
 await page.locator('.navtree .nav-row', { hasText: 'Paragraph' }).first().click();
 await page.locator('.bp button', { hasText: 'Duplicate' }).click(); await page.waitForTimeout(1800);
