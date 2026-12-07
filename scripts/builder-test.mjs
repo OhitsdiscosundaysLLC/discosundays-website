@@ -37,8 +37,8 @@ if (PHASE === 'persist') {
 const info = await call('GET', '/api/admin/builder');
 ok('builder enabled locally', info.json?.enabled === true, info.text);
 const ELS = info.json?.elements || [], TPLS = info.json?.templates || [], SVCS = info.json?.services || [];
-ok(`element registry lists ${ELS.length} elements`, ELS.length >= 85, ELS.length);
-ok(`templates listed (${TPLS.length})`, TPLS.length >= 15);
+ok(`element registry lists ${ELS.length} elements`, ELS.length >= 113, ELS.length);
+ok(`templates listed (${TPLS.length})`, TPLS.length >= 21);
 ok(`bookable services listed (${SVCS.length})`, SVCS.length >= 10);
 ok('cross-site builder request refused', (await call('POST', '/api/admin/builder', { action: 'render' }, { origin: 'https://evil.example' })).status === 403);
 
@@ -50,7 +50,8 @@ const S = (children, styles) => ({ id: 'root1', type: 'section', props: {}, chil
 let bad = [];
 for (const e of ELS) {
   if (e.id === 'section') continue;
-  const r = await render(S([{ id: 'el1', type: e.id, props: {} }]));
+  const node = { id: 'el1', type: e.id, props: {} };
+  const r = await render(S([e.parents ? { id: 'frm1', type: e.parents[0], props: {}, children: [node] } : node]));
   const errs = (r.json?.issues || []).filter((i) => i.level === 'error');
   if (r.status !== 200 || !r.json?.html?.includes('data-b-id="el1"') || errs.length) bad.push(`${e.id}: ${r.status} ${JSON.stringify(errs)}`);
 }
@@ -84,6 +85,22 @@ const big = await render(S(many));
 ok('size limit: more than 1500 elements refused', (big.json?.issues || []).some((i) => /at most/.test(i.message)));
 const root = await render({ id: 'r9', type: 'heading', props: {} });
 ok('a builder section must start with a Section', root.json?.tree === null);
+
+// forms
+const loose = await render(S([{ id: 'ef1', type: 'email-field', props: {} }]));
+ok('form fields must be inside a Form', (loose.json?.issues || []).some((i) => i.level === 'error' && /must be placed inside/.test(i.message)) && !loose.json.html.includes('data-b-id="ef1"'));
+const noEmail = await render(S([{ id: 'fm1', type: 'contact-form', props: {}, children: [{ id: 'tf1', type: 'text-field', props: { label: 'Name' } }] }]));
+ok('a Form without an Email field is flagged', (noEmail.json?.issues || []).some((i) => /add an Email field/.test(i.message)));
+const fm = await render(S([{ id: 'fm2', type: 'contact-form', props: { ok: 'Got it!' }, children: [{ id: 'em1', type: 'email-field', props: { label: 'Your address', required: true } }, { id: 'p1x', type: 'heading', props: {} }] }]));
+ok('Form accepts only field elements', (fm.json?.issues || []).some((i) => /cannot go inside Form/.test(i.message)));
+ok('Form posts through the contact pipeline with honeypot and custom message', /data-island-form="contact"/.test(fm.json.html) && /name="contact\[website\]"/.test(fm.json.html) && /data-ok-message="Got it!"/.test(fm.json.html) && /name="contact\[Email\]"[^>]*required/.test(fm.json.html));
+// services bound to booking settings
+const sg = await render(S([{ id: 'sg1', type: 'service-grid', props: { services: [{ service: SVCS[0].key }], price: true } }]));
+const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+ok('service grid shows the service name and price from booking settings', sg.json.html.includes(`data-f="name">${esc(SVCS[0].name)}</span>`) && (SVCS[0].price ? sg.json.html.includes(`data-f="price">${esc(SVCS[0].price)}</span>`) : true), SVCS[0].name);
+// interactive markup is accessible without the script
+const tb = await render(S([{ id: 'tb1', type: 'tabs', props: {} }, { id: 'md1', type: 'modal', props: {} }]));
+ok('tabs and pop-up use accessible roles', /role="tablist"/.test(tb.json.html) && /role="tab"[^>]*aria-controls=/.test(tb.json.html) && /<dialog[^>]*aria-labelledby=/.test(tb.json.html) && !/hidden/.test((tb.json.html.match(/<div class="dsb-tabpanel[^>]*>/) || [''])[0]));
 
 // responsive CSS
 const resp = await render(S([{ id: 'g1', type: 'grid-container', props: {}, styles: { base: { columns: 4 }, t: { columns: 2 }, m: { columns: 1, hide: true } }, children: [] }]));

@@ -27,7 +27,7 @@ export type StyleMap = Partial<Record<BP, StyleProps>>;
 
 export type BNode = { id: string; type: string; name?: string; props: Record<string, unknown>; styles?: StyleMap; children?: BNode[] };
 
-export type FieldType = 'text' | 'textarea' | 'richtext' | 'number' | 'select' | 'bool' | 'link' | 'media' | 'video' | 'booking' | 'color' | 'icon' | 'list' | 'embed';
+export type FieldType = 'text' | 'textarea' | 'richtext' | 'number' | 'select' | 'bool' | 'link' | 'media' | 'video' | 'audio' | 'booking' | 'color' | 'icon' | 'list' | 'embed';
 export type Field = {
   key: string; label: string; type: FieldType; required?: boolean; max?: number; min?: number; options?: [string, string][];
   help?: string; fields?: Field[]; maxItems?: number; default?: unknown;

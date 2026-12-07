@@ -16,7 +16,7 @@ export const GET = adminRoute('content.edit', async () => {
   const b = await booking();
   return {
     enabled: builderEnabled(),
-    elements: ELEMENTS.map((e) => ({ id: e.id, label: e.label, cat: e.cat, container: !!e.container })),
+    elements: ELEMENTS.map((e) => ({ id: e.id, label: e.label, cat: e.cat, container: !!e.container, parents: e.parents || null })),
     templates: TEMPLATES.map(({ id, family, label, desc }) => ({ id, family, label, desc })),
     services: Object.entries(b.services).map(([key, s]) => ({ key, name: s.name, price: s.price })).sort((a, z) => a.name.localeCompare(z.name)),
   };

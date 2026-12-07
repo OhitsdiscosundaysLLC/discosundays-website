@@ -18,7 +18,8 @@ for (const t of info.templates.filter((x) => x.id !== 'blank')) {
   const walk = (n) => { const p = n.props;
     if ('src' in p && p.src === '') p.src = n.type === 'hero-banner' ? bg : img; if ('alt' in p && !p.alt) p.alt = 'Studio photo';
     if ('service' in p && !p.service) p.service = svc[0];
-    if (n.type === 'standard-grid-gallery') p.images = Array.from({ length: 6 }, () => ({ src: img, alt: 'Studio photo', caption: '' }));
+    if (['standard-grid-gallery', 'lightbox-gallery', 'image-carousel', 'carousel-gallery', 'masonry-gallery'].includes(n.type)) p.images = Array.from({ length: 6 }, () => ({ src: img, alt: 'Studio photo', caption: '' }));
+    if (n.type === 'service-grid') p.services = svc.slice(0, 3).map((k) => ({ service: k, src: img, text: '' }));
     if (n.type === 'booking-conversion-block') p.options = svc.slice(0, 3).map((k, i) => ({ label: ['1 hour', '2 hours', '3 hours'][i], service: k }));
     if (n.type === 'testimonial-card') { p.quote = 'Sample quote for layout review only.'; p.name = 'Sample name'; }
     if (n.type === 'pricing-card') { p.price = '$—'; p.features = [{ text: 'Feature one' }, { text: 'Feature two' }]; p.service = svc[0]; }

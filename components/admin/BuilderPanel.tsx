@@ -108,7 +108,7 @@ export default function BuilderPanel({ tree, selected, onSelect, onChange, servi
       {tab === 'content' ? (
         def?.fields.length ? def.fields.map((f) => <FieldEdit key={node.id + f.key} f={f} v={node.props[f.key]} set={(v) => setProp(f.key, v)} services={services} lang={lang} />) : <p className="sub">This element has no content of its own — use Style, or add elements inside it.</p>
       ) : <StyleEdit node={node} bp={bp} setBp={setBp} setStyle={setStyle} defStyles={def?.styles} container={def?.container} />}
-      {adding && <AddElement onClose={() => setAdding(null)} onPick={(t) => insert(t, adding)} where={adding} into={adding === 'inside' ? def?.label : EL[(findParent(tree, node.id) || tree).type]?.label} />}
+      {adding && <AddElement onClose={() => setAdding(null)} onPick={(t) => insert(t, adding)} where={adding} into={adding === 'inside' ? def?.label : EL[(findParent(tree, node.id) || tree).type]?.label} target={adding === 'inside' ? def : EL[(findParent(tree, node.id) || tree).type]} />}
       <datalist id="bp-links">{['/pages/services', '/pages/contact', '/pages/about', '/collections/all', '/blogs/news'].map((v) => <option key={v} value={(lang === 'es' ? '/es' : '') + v} />)}</datalist>
     </div>
   );
@@ -131,9 +131,9 @@ function Navigator({ tree, selected, onSelect, issues }: { tree: BNode; selected
   return <div className="navtree" role="tree" aria-label="Elements in this section">{row(tree, 0)}</div>;
 }
 
-function AddElement({ onClose, onPick, where, into }: { onClose: () => void; onPick: (t: string) => void; where: string; into?: string }) {
+function AddElement({ onClose, onPick, where, into, target }: { onClose: () => void; onPick: (t: string) => void; where: string; into?: string; target?: (typeof ELEMENTS)[number] }) {
   const [q, setQ] = useState(''); const [cat, setCat] = useState('');
-  const list = useMemo(() => ELEMENTS.filter((e) => e.id !== 'section' && (!cat || e.cat === cat) && (!q || `${e.label} ${e.desc} ${e.id}`.toLowerCase().includes(q.toLowerCase()))), [q, cat]);
+  const list = useMemo(() => ELEMENTS.filter((e) => e.id !== 'section' && (!target || target.accepts === '*' || (target.accepts || []).includes(e.id)) && (!e.parents || (!!target && e.parents.includes(target.id))) && (!cat || e.cat === cat) && (!q || `${e.label} ${e.desc} ${e.id}`.toLowerCase().includes(q.toLowerCase()))), [q, cat, target]);
   return (
     <Modal title={`Add an element ${where === 'inside' ? `inside ${into || 'this container'}` : 'after the selected one'}`} onClose={onClose} wide>
       <div className="row" style={{ marginBottom: 10 }}><input autoFocus placeholder="Search (e.g. button, image, FAQ, booking)" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1 }} />
@@ -166,11 +166,11 @@ function FieldEdit({ f, v, set, services, lang }: { f: Field; v: unknown; set: (
     case 'link': { const o = (v && typeof v === 'object' ? v : {}) as { href?: string; newTab?: boolean };
       return <div className="f">{label}<input list="bp-links" value={o.href || ''} placeholder={lang === 'es' ? '/es/pages/… o https://…' : '/pages/… or https://…'} onChange={(e) => set({ ...o, href: e.target.value })} />
         <label className="row" style={{ marginTop: 4 }}><input type="checkbox" style={{ width: 'auto' }} checked={!!o.newTab} onChange={(e) => set({ ...o, newTab: e.target.checked })} /> Open in a new tab</label></div>; }
-    case 'media': case 'video': return (
+    case 'media': case 'video': case 'audio': return (
       <div className="f">{label}
-        <div className="row">{v ? (f.type === 'video' ? <span className="sub" style={{ wordBreak: 'break-all' }}>{String(v)}</span> : <img src={String(v)} alt="" style={{ width: 72, height: 54, objectFit: 'cover', borderRadius: 6 }} />) : <span className="sub">None chosen</span>}
+        <div className="row">{v ? (f.type !== 'media' ? <span className="sub" style={{ wordBreak: 'break-all' }}>{String(v)}</span> : <img src={String(v)} alt="" style={{ width: 72, height: 54, objectFit: 'cover', borderRadius: 6 }} />) : <span className="sub">None chosen</span>}
           <button className="btn sm" onClick={() => setPick(true)}>{v ? 'Replace' : 'Choose'}</button>{!!v && !f.required && <button className="btn sm" onClick={() => set('')}>Remove</button>}</div>
-        {pick && <MediaPicker kind={f.type === 'video' ? 'video' : 'image'} onClose={() => setPick(false)} onPick={(url) => { set(url); setPick(false); }} />}
+        {pick && <MediaPicker kind={f.type === 'media' ? 'image' : f.type} onClose={() => setPick(false)} onPick={(url) => { set(url); setPick(false); }} />}
       </div>);
     case 'list': { const items = (Array.isArray(v) ? v : []) as Record<string, unknown>[];
       const upd = (i: number, k: string, val: unknown) => set(items.map((it, j) => (j === i ? { ...it, [k]: val } : it)));

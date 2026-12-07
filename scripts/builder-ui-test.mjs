@@ -64,6 +64,60 @@ await page.waitForTimeout(800);
 ok('add-section dialog lists visual builder sections', (await page.locator('.modal').textContent().catch(() => '')).includes('Visual builder sections'));
 await page.keyboard.press('Escape');
 ok('no script errors in the editor', errors.length === 0, errors.join(' | '));
+
+// ---------- visitor-side behaviour on a published page ----------
+{
+  const PI = '/pages/builder-interactive-test';
+  const api = (m, path, data) => page.request.fetch(BASE + path, { method: m, data, headers: { origin: BASE } });
+  await api('POST', '/api/admin/pages', { path: PI, title: 'Builder interactive test' });
+  const ed = await (await api('GET', '/api/admin/pages/item?path=' + encodeURIComponent(PI))).json();
+  const doc = ed.doc; const at = doc.segments.findIndex((x) => x.region === 'main-close');
+  const im = '/shop/files/NEWSTUFFDESIGN.png';
+  const tree = { id: 'root', type: 'section', props: {}, children: [
+    { id: 'tabs1', type: 'tabs', props: { items: [{ title: 'One', html: '<p>Panel one</p>' }, { title: 'Two', html: '<p>Panel two</p>' }, { title: 'Three', html: '<p>Panel three</p>' }] } },
+    { id: 'lb1', type: 'lightbox-gallery', props: { images: [{ src: im, alt: 'First' }, { src: im, alt: 'Second' }] } },
+    { id: 'md1', type: 'modal', props: { label: 'Open details', title: 'Details title', html: '<p>Inside the window</p>' } },
+    { id: 'car1', type: 'image-carousel', props: { images: [{ src: im, alt: 'a' }, { src: im, alt: 'b' }, { src: im, alt: 'c' }] } },
+    { id: 'vid1', type: 'video-with-poster', props: { url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', poster: im, title: 'Session' } },
+    { id: 'frm1', type: 'contact-form', props: { submit: 'Send it', ok: 'Thanks — test received' }, children: [
+      { id: 'nm1', type: 'text-field', props: { label: 'Name', required: true } }, { id: 'em1', type: 'email-field', props: { label: 'Email', required: true } } ] } ] };
+  doc.segments.splice(at, 0, { id: 'shopify-section-b_interact01', kind: 'section', region: 'main', label: 'Interactive', tree });
+  await api('PUT', '/api/admin/pages/item?path=' + encodeURIComponent(PI), { doc });
+  await api('POST', '/api/admin/pages/item?path=' + encodeURIComponent(PI), { action: 'publish', note: 'interactive test' });
+  const v = await b.newContext({ viewport: { width: 1280, height: 900 } }); const vp = await v.newPage();
+  const verr = []; vp.on('pageerror', (e) => verr.push(e.message));
+  const posts = []; vp.on('request', (r) => { if (r.url().includes('/api/contact') && r.method() === 'POST') posts.push(r.postData()); });
+  await vp.goto(BASE + PI, { waitUntil: 'networkidle' }); await vp.waitForTimeout(800);
+  ok('visitor: tabs show only the first panel', await vp.locator('#dsb-p0-tabs1').isVisible() && !(await vp.locator('#dsb-p1-tabs1').isVisible()));
+  await vp.locator('#dsb-t1-tabs1').click();
+  ok('visitor: clicking a tab switches panel', await vp.locator('#dsb-p1-tabs1').isVisible() && (await vp.locator('#dsb-t1-tabs1').getAttribute('aria-selected')) === 'true');
+  await vp.keyboard.press('ArrowRight');
+  ok('visitor: arrow keys move between tabs', await vp.locator('#dsb-p2-tabs1').isVisible() && (await vp.evaluate(() => document.activeElement?.id)) === 'dsb-t2-tabs1');
+  await vp.locator('[data-b-id="lb1"] a').first().click(); await vp.waitForTimeout(300);
+  ok('visitor: lightbox opens the image', await vp.locator('dialog.dsb-lb[open] img').isVisible());
+  await vp.locator('dialog.dsb-lb .lb-next').click();
+  await vp.keyboard.press('Escape'); await vp.waitForTimeout(200);
+  ok('visitor: lightbox closes with Esc and returns focus', !(await vp.locator('dialog.dsb-lb[open]').count()) && (await vp.evaluate(() => !!document.activeElement?.closest('[data-b-id="lb1"]'))));
+  await vp.locator('[data-b-id="md1"] button').first().click(); await vp.waitForTimeout(200);
+  ok('visitor: pop-up opens', await vp.locator('#dsb-m-md1[open]').isVisible() && (await vp.locator('#dsb-m-md1').textContent()).includes('Inside the window'));
+  await vp.locator('#dsb-m-md1 [data-dsb-close]').click(); await vp.waitForTimeout(200);
+  ok('visitor: pop-up closes', !(await vp.locator('#dsb-m-md1[open]').count()));
+  const x0 = await vp.locator('[data-b-id="car1"] .dsb-car-track').evaluate((e) => e.scrollLeft);
+  await vp.locator('[data-b-id="car1"] [data-dir="1"]').click(); await vp.waitForTimeout(900);
+  ok('visitor: carousel next button moves the slides', (await vp.locator('[data-b-id="car1"] .dsb-car-track').evaluate((e) => e.scrollLeft)) > x0);
+  ok('visitor: video player not loaded before clicking', !(await vp.locator('[data-b-id="vid1"] iframe').count()));
+  await vp.locator('[data-b-id="vid1"] .dsb-play').click(); await vp.waitForTimeout(300);
+  ok('visitor: clicking play loads the video player', (await vp.locator('[data-b-id="vid1"] iframe').getAttribute('src'))?.startsWith('https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ'));
+  await vp.locator('[data-b-id="frm1"] button[type=submit]').click(); await vp.waitForTimeout(500);
+  ok('visitor: empty required fields block sending and are marked', posts.length === 0 && (await vp.locator('[data-b-id="frm1"] [aria-invalid=true]').count()) === 2);
+  await vp.fill('#dsb-f-nm1', 'Builder Test'); await vp.fill('#dsb-f-em1', 'builder-test@example.com');
+  await vp.locator('[data-b-id="frm1"] button[type=submit]').click(); await vp.waitForTimeout(2500);
+  const sent = posts[0] ? JSON.parse(posts[0]) : null;
+  ok('visitor: completed form is sent to the contact pipeline', !!sent && sent.fields?.Email === 'builder-test@example.com' && sent.fields?.Name === 'Builder Test', posts[0]);
+  ok('visitor: a status message is shown after sending', (await vp.locator('[data-b-id="frm1"] .ds-form-status').count()) === 1, await vp.locator('[data-b-id="frm1"] .ds-form-status').textContent().catch(() => ''));
+  ok('visitor: no script errors', verr.length === 0, verr.join(' | '));
+  await v.close();
+}
 await b.close();
 console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
 process.exit(results.every(Boolean) ? 0 : 1);

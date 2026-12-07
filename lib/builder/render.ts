@@ -3,6 +3,7 @@
  * editor can show the same validation messages; only the server's output is ever saved (lib/cms/pages.ts checkDoc).
  */
 import { EL, ICON_OPTIONS, type Ctx, type ElementDef } from './elements';
+import { CSS2 } from './elements2';
 import { cleanStyles, esc, nodeCss, safeColor, safeEmbed, safeHref, safeMedia, sanitizeRich, TOKENS_CSS, type BNode, type Field, type StyleMap } from './schema';
 
 export const MAX_NODES = 1500, MAX_DEPTH = 12;
@@ -17,7 +18,7 @@ function cleanValue(f: Field, v: unknown): unknown {
     case 'select': return f.options?.some(([k]) => k === v) ? v : f.options?.[0]?.[0] ?? '';
     case 'bool': return v === true;
     case 'link': { const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>; return { href: safeHref(o.href) || '', newTab: o.newTab === true }; }
-    case 'media': case 'video': return safeMedia(v) || '';
+    case 'media': case 'video': case 'audio': return safeMedia(v) || '';
     case 'booking': return typeof v === 'string' && /^[a-z0-9_-]{0,80}$/i.test(v) ? v : '';
     case 'color': return safeColor(v) ? String(v) : '';
     case 'icon': return ICON_OPTIONS.some(([k]) => k === v) ? v : 'check';
@@ -48,6 +49,7 @@ export function cleanTree(tree: unknown, opts: { services?: Set<string> } = {}):
     if (depth === 0 && def.id !== 'section') { issues.push({ id, level: 'error', message: 'A builder section must start with a Section.' }); return null; }
     if (depth > 0 && def.id === 'section') { issues.push({ id, level: 'error', message: 'A Section cannot be placed inside another element.' }); return null; }
     if (parent && parent.accepts !== '*' && !(parent.accepts || []).includes(def.id)) { issues.push({ id, level: 'error', message: `${def.label} cannot go inside ${parent.label}.` }); return null; }
+    if (def.parents && (!parent || !def.parents.includes(parent.id))) { issues.push({ id, level: 'error', message: `${def.label} must be placed inside a ${def.parents.map((p) => EL[p]?.label || p).join(' or ')}.` }); return null; }
     const src = (r.props && typeof r.props === 'object' ? r.props : {}) as Record<string, unknown>;
     const props: Record<string, unknown> = {};
     for (const f of def.fields) props[f.key] = f.key in src ? cleanValue(f, src[f.key]) : cleanValue(f, def.defaults[f.key]);
@@ -64,6 +66,7 @@ export function cleanTree(tree: unknown, opts: { services?: Set<string> } = {}):
     }
     if ('alt' in props && props.src && !props.alt && def.id !== 'background-image') issues.push({ id, level: 'warning', message: `${def.label}: add alt text describing the image (or it will be treated as decorative).` });
     for (const f of def.fields) if (f.type === 'list') for (const it of props[f.key] as Record<string, unknown>[]) if ('alt' in it && it.src && !it.alt) { issues.push({ id, level: 'warning', message: `${def.label}: an image has no alt text.` }); break; }
+    if (def.id === 'contact-form' && !(node.children || []).some((c) => c.type === 'email-field')) issues.push({ id, level: 'warning', message: 'Form: add an Email field — submissions need the visitor’s email address.' });
     return node;
   };
   const out = walk(tree, 0, null);
@@ -103,7 +106,11 @@ export function renderSection(segId: string, tree: BNode, lang: 'en' | 'es'): st
  * Booking buttons store a service key; the live Square address is filled in whenever a page is served, from the
  * booking settings (Links › Square booking buttons). Unknown keys fall back to the general booking page.
  */
-export function bindBooking(html: string, booking: { base: string; services: Record<string, { url: string }> }): string {
+export function bindBooking(html: string, booking: { base: string; services: Record<string, { url: string; name?: string; price?: string }> }): string {
+  if (html.includes('data-ds-svc=')) html = html.replace(/<span data-ds-svc="([^"]*)" data-f="(name|price)">[^<]*<\/span>/g, (_m, key: string, f: 'name' | 'price') => {
+    const sv = booking.services[key];
+    return `<span data-ds-svc="${esc(key)}" data-f="${f}">${esc(sv ? (f === 'name' ? sv.name : sv.price) || '' : f === 'name' ? 'Service unavailable' : '')}</span>`;
+  });
   if (!html.includes('data-ds-booking=')) return html;
   return html.replace(/<a\b[^>]*\bdata-ds-booking="([^"]*)"[^>]*>/g, (tag, key: string) => {
     const url = booking.services[key]?.url || booking.base;
@@ -119,7 +126,7 @@ export function dedupeBuilderCss(html: string): string {
 }
 
 /* Shared styles for builder families (uses theme classes for type/buttons; the theme's 1rem = 10px). */
-export const BASE_CSS = `
+export const BASE_CSS_1 = `
 .dsb{position:relative}
 .dsb .dsb-section,.dsb .dsb-in{text-align:left}
 .dsb ul li::before,.dsb ol li::before{content:none!important;display:none!important}
@@ -242,3 +249,4 @@ export const BASE_CSS = `
 .dsb .dsb-social{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:1.2rem}.dsb .dsb-social a{display:inline-flex;align-items:center;gap:.6rem}
 .dsb .dsb-varsel{display:flex;flex-direction:column;gap:1rem}
 `.replace(/\n/g, '');
+export const BASE_CSS = BASE_CSS_1 + CSS2;

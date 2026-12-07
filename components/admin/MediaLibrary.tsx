@@ -2,7 +2,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { api, Confirm, fmtDate, Modal, useLoad, useToast } from './ui';
 
-export type MediaItem = { id?: number; url: string; name: string; folder: string; type: 'image' | 'video' | 'other'; size: number; width?: number | null; height?: number | null; alt?: string; source: 'upload' | 'site'; created_at?: string };
+export type MediaItem = { id?: number; url: string; name: string; folder: string; type: 'image' | 'video' | 'audio' | 'other'; size: number; width?: number | null; height?: number | null; alt?: string; source: 'upload' | 'site'; created_at?: string };
 type Lib = { items: MediaItem[]; driver: 'blob' | 'local'; maxMb: number };
 const kb = (n: number) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
 
@@ -55,7 +55,7 @@ export default function MediaLibrary({ perms }: { perms: string[] }) {
     <>
       <div className="top"><div><h1>Media Library</h1><div className="sub">Images and videos for the website. Files that came with the site are read-only, but you can replace them everywhere with an upload.</div></div>
         {perms.includes('media.upload') && <div className="row"><input placeholder="Folder for uploads (optional)" value={upFolder} onChange={(e) => setUpFolder(e.target.value)} style={{ width: 220 }} list="ds-folders" /><button className="btn pri" onClick={() => input.current?.click()} disabled={!!busy}>{busy || 'Upload images or videos'}</button>
-          <input ref={input} type="file" multiple accept="image/*,video/mp4,video/webm,video/quicktime" hidden onChange={(e) => { doUpload(Array.from(e.target.files || [])); e.target.value = ''; }} /></div>}
+          <input ref={input} type="file" multiple accept="image/*,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/x-wav,audio/aac,audio/mp4,.mp3,.wav,.m4a" hidden onChange={(e) => { doUpload(Array.from(e.target.files || [])); e.target.value = ''; }} /></div>}
       </div>
       <datalist id="ds-folders">{folders.filter((f) => !f.startsWith('site')).map((f) => <option key={f} value={f} />)}</datalist>
       <div className="card" style={{ marginBottom: 12 }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (perms.includes('media.upload')) doUpload(Array.from(e.dataTransfer.files)); }}>
@@ -125,19 +125,19 @@ function MediaDetails({ item, perms, driver, onClose, onChanged }: { item: Media
 }
 
 /** Modal used by the page editor and SEO settings to choose (or upload) an image or video. */
-export function MediaPicker({ kind, onPick, onClose, driver: d }: { kind: 'image' | 'video'; onPick: (url: string) => void; onClose: () => void; driver?: 'blob' | 'local' }) {
+export function MediaPicker({ kind, onPick, onClose, driver: d }: { kind: 'image' | 'video' | 'audio'; onPick: (url: string) => void; onClose: () => void; driver?: 'blob' | 'local' }) {
   const { data, reload } = useLoad<Lib>('/api/admin/media');
   const toast = useToast();
   const [qs, setQs] = useState(''); const [src, setSrc] = useState('all'); const [url, setUrl] = useState(''); const [busy, setBusy] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const items = useFiltered(data?.items || [], kind, src, 'all', qs).slice(0, 300);
   return (
-    <Modal title={kind === 'video' ? 'Choose a video' : 'Choose an image'} onClose={onClose} wide>
+    <Modal title={kind === 'video' ? 'Choose a video' : kind === 'audio' ? 'Choose an audio file' : 'Choose an image'} onClose={onClose} wide>
       <div className="row" style={{ marginBottom: 10 }}>
         <input className="grow" style={{ maxWidth: 300 }} placeholder="Search" value={qs} onChange={(e) => setQs(e.target.value)} autoFocus />
         <select value={src} onChange={(e) => setSrc(e.target.value)} style={{ width: 170 }}><option value="all">Uploads and site</option><option value="upload">My uploads</option><option value="site">Came with the site</option></select>
         <button className="btn pri" disabled={!!busy || !data} onClick={() => input.current?.click()}>{busy || 'Upload new'}</button>
-        <input ref={input} type="file" hidden accept={kind === 'video' ? 'video/mp4,video/webm,video/quicktime' : 'image/*'} onChange={async (e) => { const f = Array.from(e.target.files || []); e.target.value = ''; if (!f.length || !data) return; try { const [u] = await uploadFiles(f, '', d || data.driver, setBusy); setBusy(''); reload(); onPick(u); } catch (x) { setBusy(''); toast((x as Error).message, true); } }} />
+        <input ref={input} type="file" hidden accept={kind === 'video' ? 'video/mp4,video/webm,video/quicktime' : kind === 'audio' ? 'audio/mpeg,audio/wav,audio/x-wav,audio/aac,audio/mp4,.mp3,.wav,.m4a' : 'image/*'} onChange={async (e) => { const f = Array.from(e.target.files || []); e.target.value = ''; if (!f.length || !data) return; try { const [u] = await uploadFiles(f, '', d || data.driver, setBusy); setBusy(''); reload(); onPick(u); } catch (x) { setBusy(''); toast((x as Error).message, true); } }} />
       </div>
       <div className="row" style={{ marginBottom: 10 }}><input className="grow" placeholder="…or paste an image/video URL" value={url} onChange={(e) => setUrl(e.target.value)} /><button className="btn" disabled={!url} onClick={() => onPick(url.trim())}>Use URL</button></div>
       {!data ? 'Loading…' : <div className="thumbs">{items.map((m) => (
