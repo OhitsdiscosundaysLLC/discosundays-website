@@ -4,21 +4,27 @@ import type { PageDoc } from '@/lib/cms/public';
 import type { Seg } from '@/lib/cms/segments';
 import { BLOCKS, newSectionId } from '@/lib/cms/blocks';
 import { MediaPicker } from './MediaLibrary';
+import BuilderPanel, { reId, type Service } from './BuilderPanel';
+import { newBuilderSegId, type BNode, type BP } from '@/lib/builder/schema';
+import type { Issue } from '@/lib/builder/render';
 import { api, Confirm, fmtDate, Modal, StatusPill, useToast } from './ui';
 
 type Meta = { path: string; lang: string; status: string; origin: string; hasDraft: boolean; hasFile: boolean; publishedAt: string | null; updatedAt: string | null; doc: PageDoc; translation: { path: string; exists: boolean } };
 type Info = { tag: string; text: string; html: string; textEditable: boolean; href: string | null; newTab: boolean; linkText: string; isImg: boolean; isVideo: boolean; poster: string; isEmbed: boolean; src: string; alt: string; objPos: string; bg: string; hasBg: boolean; isRoot: boolean; placeholder: string | null; value: string | null };
-const WIDTHS = { desktop: 1280, tablet: 820, mobile: 390 } as const;
+const WIDTHS = { desktop: 1280, laptop: 1024, tablet: 820, mobile: 390, small: 360 } as const;
+const DEV_BP: Record<keyof typeof WIDTHS, BP> = { desktop: 'base', laptop: 'l', tablet: 't', mobile: 'm', small: 's' };
+type BuilderInfo = { enabled: boolean; services: Service[]; templates: { id: string; family: string; label: string; desc: string }[] };
 const REGION_LABEL: Record<string, string> = { top: 'Top of page', main: 'Page sections', after: 'After the page content' };
 const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&ndash;/g, '–').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
 
 export function cloneSection(seg: Seg, key = 'copy'): Seg {
+  if (seg.tree) return { ...seg, id: newBuilderSegId(), tree: reId(seg.tree), hidden: false };
   const core = seg.id.replace(/^shopify-section-/, '');
   const fresh = newSectionId((core.split('__').pop() || key).replace(/_[A-Za-z0-9]{4,6}$/, '').slice(0, 30));
   return { ...seg, id: `shopify-section-${fresh}`, html: seg.html.split(core).join(fresh), hidden: false };
 }
 
-export default function Editor({ path, perms }: { path: string; perms: string[] }) {
+export default function Editor({ path, perms, builder = false }: { path: string; perms: string[]; builder?: boolean }) {
   const toast = useToast();
   const [meta, setMeta] = useState<Meta | null>(null);
   const [doc, setDoc] = useState<PageDoc | null>(null);
@@ -38,6 +44,13 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
   const scrollY = useRef(0);
   docRef.current = doc;
   const can = (p: string) => perms.includes(p);
+  // ---- visual builder state
+  const [bInfo, setBInfo] = useState<BuilderInfo | null>(null);
+  const [selB, setSelB] = useState<string | null>(null);
+  const [issues, setIssues] = useState<Record<string, Issue[]>>({});
+  const renderTimer = useRef<number>(0);
+  useEffect(() => { api<BuilderInfo>('/api/admin/builder').then(setBInfo).catch(() => setBInfo({ enabled: false, services: [], templates: [] })); }, []);
+  const builderOn = builder && !!bInfo?.enabled;
 
   const load = useCallback(async () => {
     try { const m = await api<Meta>(`/api/admin/pages/item?path=${encodeURIComponent(path)}`); setMeta(m); setDoc(m.doc); setDirty(false); } catch (e) { setErr((e as Error).message); }
@@ -68,9 +81,9 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
       if (m.source !== 'ds-frame' || ev.source !== frame.current?.contentWindow) return;
       if (m.type === 'ready') { frame.current?.contentWindow?.postMessage({ source: 'ds-admin', type: 'setScroll', y: scrollY.current }, '*'); }
       if (m.type === 'scroll') scrollY.current = m.y || 0;
-      if (m.type === 'select') { setSelSeg(m.seg || null); setInfo(m.info || null); }
+      if (m.type === 'select') { setSelSeg(m.seg || null); setInfo(m.info || null); if (m.info?.builder) setSelB(m.info.bid || null); }
       if (m.type === 'global') toast(`The ${m.which} is shared by every page. Edit it in Navigation.`);
-      if (m.type === 'change' && m.seg) {
+      if (m.type === 'change' && m.seg && !docRef.current?.segments.find((x) => x.id === m.seg)?.tree) {
         setDoc((d) => (d ? { ...d, segments: d.segments.map((s) => (s.id === m.seg ? { ...s, html: m.html } : s)) } : d));
         queueSave();
       }
@@ -80,6 +93,23 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
   }, [queueSave, toast]);
 
   const send = (op: string, value?: unknown, extra: Record<string, unknown> = {}) => frame.current?.contentWindow?.postMessage({ source: 'ds-admin', op, value, ...extra }, '*');
+  const post = (msg: Record<string, unknown>) => frame.current?.contentWindow?.postMessage({ source: 'ds-admin', ...msg }, '*');
+  /** Builder edit: update the tree, re-render on the server for the preview, then save the draft (which re-renders again). */
+  const changeTree = (segId: string, tree: BNode) => {
+    setDoc((d) => (d ? { ...d, segments: d.segments.map((s) => (s.id === segId ? { ...s, tree } : s)) } : d));
+    docRef.current = docRef.current && { ...docRef.current, segments: docRef.current.segments.map((s) => (s.id === segId ? { ...s, tree } : s)) };
+    setDirty(true); setSaving('idle');
+    clearTimeout(renderTimer.current);
+    renderTimer.current = window.setTimeout(async () => {
+      try {
+        const r = await api<{ html: string; issues: Issue[] }>('/api/admin/builder', { body: { action: 'render', segId, tree, lang: meta?.lang } });
+        if (r.html) post({ type: 'replaceSeg', seg: segId, html: r.html });
+        setIssues((x) => ({ ...x, [segId]: r.issues }));
+        queueSave();
+      } catch (e) { toast((e as Error).message, true); }
+    }, 350);
+  };
+  const selectNode = (segId: string, id: string | null) => { setSelB(id); if (id) post({ type: 'selectB', bid: id }); else post({ type: 'scrollTo', seg: segId }); };
   const segs = doc?.segments || [];
   const sections = segs.filter((s) => s.kind === 'section');
   const regionsOrder = ['top', 'main', 'after'];
@@ -140,7 +170,7 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
                   <span className="lbl" title={s.label}>{decode(s.label || s.id)}</span>
                   <button className="ic" title={s.hidden ? 'Show this section' : 'Hide this section'} onClick={(e) => { e.stopPropagation(); updateSegs((all) => all.map((x) => (x.id === s.id ? { ...x, hidden: !x.hidden } : x))); }}>{s.hidden ? '◌' : '●'}</button>
                   <button className="ic" title="Duplicate" onClick={(e) => { e.stopPropagation(); updateSegs((all) => { const i = all.findIndex((x) => x.id === s.id); const c = cloneSection(s); c.label = (s.label || '') + ' (copy)'; const o = [...all]; o.splice(i + 1, 0, c); return o; }); }}>⧉</button>
-                  <button className="ic" title="Edit HTML" onClick={(e) => { e.stopPropagation(); setHtmlSeg(s.id); setModal('html'); }}>‹›</button>
+                  {s.tree ? <span className="ic" title="Visual builder section" aria-label="Visual builder section">◆</span> : <button className="ic" title="Edit HTML" onClick={(e) => { e.stopPropagation(); setHtmlSeg(s.id); setModal('html'); }}>‹›</button>}
                   <button className="ic" title="Delete section" onClick={(e) => { e.stopPropagation(); setSelSeg(s.id); setModal('delete'); }}>🗑</button>
                 </div>))}
               <div className="seg" style={{ borderStyle: 'dashed', cursor: 'default' }}
@@ -173,7 +203,11 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
 
       {/* ---- inspector ---- */}
       <div className="col r">
-        <Inspector info={info} send={send} onPick={(k) => setModal({ pick: k })} selected={selected} onRename={(label) => updateSegs((all) => all.map((x) => (x.id === selSeg ? { ...x, label } : x)))} />
+        {selected?.tree ? (builderOn
+          ? <><div className="grp">Section</div><label className="f"><span>Name in this list</span><input defaultValue={selected.label} key={selected.id} onBlur={(e) => e.target.value !== selected.label && updateSegs((all) => all.map((x) => (x.id === selSeg ? { ...x, label: e.target.value } : x)))} /></label>
+            <BuilderPanel key={selected.id} tree={selected.tree} selected={selB} onSelect={(id) => selectNode(selected.id, id)} onChange={(t) => changeTree(selected.id, t)} services={bInfo?.services || []} issues={issues[selected.id] || []} bp={DEV_BP[device]} setBp={(b) => setDevice((Object.keys(DEV_BP) as (keyof typeof WIDTHS)[]).find((k) => DEV_BP[k] === b) || 'desktop')} lang={meta.lang} /></>
+          : <p className="sub">This section was made with the visual builder, which is not enabled on this environment. You can still move, hide or delete it.</p>)
+          : <Inspector info={info} send={send} onPick={(k) => setModal({ pick: k })} selected={selected} onRename={(label) => updateSegs((all) => all.map((x) => (x.id === selSeg ? { ...x, label } : x)))} />}
         <div className="grp">Page</div>
         <div className="sub">Last saved {fmtDate(meta.updatedAt)} · published {fmtDate(meta.publishedAt)}</div>
         <div className="row" style={{ marginTop: 8 }}>
@@ -188,7 +222,7 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
 
       {modal === 'settings' && <PageSettings doc={doc} perms={perms} onClose={() => setModal(null)} onSave={async (d) => { await restructure(d); setModal(null); toast('Settings saved to the draft. Publish to apply them.'); }} onPickOg={() => setModal({ pick: 'og' })} />}
       {modal === 'versions' && <Versions path={path} onClose={() => setModal(null)} onRestore={async (id) => { await action('restore-version', { version: id }); setModal(null); }} />}
-      {modal === 'add' && <AddSection lang={meta.lang as 'en' | 'es'} onClose={() => setModal(null)} onInsert={(seg) => { insertSection(seg); setModal(null); }} />}
+      {modal === 'add' && <AddSection lang={meta.lang as 'en' | 'es'} templates={builderOn ? bInfo!.templates : []} onClose={() => setModal(null)} onInsert={(seg) => { insertSection(seg); setModal(null); if (seg.tree) { setSelSeg(seg.id); setSelB(seg.tree.id); } }} />}
       {modal === 'html' && htmlSeg && <HtmlEdit seg={segs.find((s) => s.id === htmlSeg)!} onClose={() => setModal(null)} onSave={(html) => { updateSegs((all) => all.map((x) => (x.id === htmlSeg ? { ...x, html } : x))); setModal(null); }} />}
       {modal === 'publish' && <PublishDialog onClose={() => setModal(null)} onPublish={(note) => action('publish', { note })} status={meta.status} />}
       {modal === 'move' && <MoveDialog path={path} onClose={() => setModal(null)} onMove={(to) => action('move', { to })} />}
@@ -301,13 +335,19 @@ function Versions({ path, onClose, onRestore }: { path: string; onClose: () => v
   );
 }
 
-function AddSection({ lang, onClose, onInsert }: { lang: 'en' | 'es'; onClose: () => void; onInsert: (s: Seg) => void }) {
+function AddSection({ lang, onClose, onInsert, templates }: { lang: 'en' | 'es'; onClose: () => void; onInsert: (s: Seg) => void; templates: BuilderInfo['templates'] }) {
+  const [busy, setBusy] = useState('');
   const [lib, setLib] = useState<{ sections: { path: string; title: string; id: string; label: string }[] } | null>(null);
   const [qs, setQs] = useState('');
   useEffect(() => { api<typeof lib>(`/api/admin/pages/library?lang=${lang}`).then(setLib); }, [lang]);
   const list = useMemo(() => (lib?.sections || []).filter((s) => !qs || (s.label + ' ' + s.title + ' ' + s.path).toLowerCase().includes(qs.toLowerCase())).slice(0, 200), [lib, qs]);
   return (
     <Modal title="Add a section" onClose={onClose} wide>
+      {templates.length > 0 && <><h3>Visual builder sections <span className="pill">new</span></h3>
+        <p className="sub">Fully editable: add, move and style every element, with settings per device.</p>
+        <div className="grid g3" style={{ marginBottom: 16 }}>{templates.map((t) => (
+          <button key={t.id} className="card" disabled={!!busy} style={{ textAlign: 'left', cursor: 'pointer', color: 'inherit' }} onClick={async () => { setBusy(t.id); try { const r = await api<{ seg: Seg }>('/api/admin/builder', { body: { action: 'template', id: t.id, lang } }); onInsert(r.seg); } finally { setBusy(''); } }}>
+            <span className="sub">{t.family}</span><br /><b>{busy === t.id ? 'Adding…' : t.label}</b><div className="sub">{t.desc}</div></button>))}</div></>}
       <h3>Starter sections (in the site's style)</h3>
       <div className="grid g3" style={{ marginBottom: 16 }}>{BLOCKS.map((b) => (
         <button key={b.key} className="card" style={{ textAlign: 'left', cursor: 'pointer', color: 'inherit' }} onClick={() => { const id = newSectionId(b.key); onInsert({ id: `shopify-section-${id}`, kind: 'section', region: 'main', label: b.label, html: b.html(id, lang) }); }}>

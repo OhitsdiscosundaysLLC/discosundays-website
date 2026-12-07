@@ -3,6 +3,7 @@ import path from 'node:path';
 import routes from '@/content/routes.json';
 import { optimizeHtml } from './media';
 import { DEFAULT_BOOKING, fixSquareLinks, type BookingConfig } from './square';
+import { bindBooking } from './builder/render';
 
 export type PageContent = {
   path: string;
@@ -95,7 +96,7 @@ function fixQuickAddOpeners(html: string): string {
  */
 export function transformPage(page: PageContent, booking: BookingConfig = DEFAULT_BOOKING): PageContent {
   const out = { ...page };
-  out.html = fixQuickAddOpeners(fixThemeDefects(fixSquareLinks(optimizeHtml(page.html), booking)));
+  out.html = fixQuickAddOpeners(fixThemeDefects(fixSquareLinks(bindBooking(optimizeHtml(page.html), booking), booking)));
   // Services book on Square: their product pages drop shopping-only details (quantity, Shop Pay instalments,
   // "+ Free Shipping"). Merchandise pages are unchanged.
   const ph = page.path.match(/^(?:\/es)?\/products\/([^/?#]+)/);
