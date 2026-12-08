@@ -70,3 +70,6 @@ ul.grid>li::after,ul.slider>li::after,ul[class*="grid"]>li::after,ul[class*="sli
 #shopify-section-template--17155627352273__multicolumn_Hwm6kj .rte p{break-inside:avoid;margin:0;padding:7px 0 7px 16px;border-bottom:1px solid rgba(0,0,0,.07);position:relative}
 #shopify-section-template--17155627352273__multicolumn_Hwm6kj .rte p::before{content:"";position:absolute;left:0;top:15px;width:6px;height:6px;border-radius:50%;background:#ff6a00}
 #shopify-section-template--17155627352273__multicolumn_Hwm6kj .rte strong{font-weight:500}
+/* Page editor visibility options */
+@media (max-width:749px){.ds-hide-m{display:none!important}}
+@media (min-width:750px){.ds-hide-d{display:none!important}}

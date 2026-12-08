@@ -96,9 +96,29 @@ function fixQuickAddOpeners(html: string): string {
  * fixes and service-page clean-up. Idempotent, so it is applied both to stored pages and to pages edited in the
  * admin (whose sections may already contain transformed markup).
  */
+
+// Styles the owner set for phones in the page editor are stored on the element as data-ds-m="prop:value;…".
+// They become one rule per distinct value, keyed on the attribute itself (the markup is not changed). Only listed
+// properties and plain values are accepted, so nothing else can reach the stylesheet.
+const PHONE_PROPS = new Set(['font-size', 'font-weight', 'color', 'text-align', 'line-height', 'letter-spacing', 'text-transform', 'font-style', 'width', 'max-width', 'height', 'min-height', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'background-color', 'border-radius', 'border', 'box-shadow', 'opacity', 'object-fit', 'aspect-ratio', 'gap', 'display', 'justify-content', 'align-items', 'flex-direction']);
+export function phoneStyles(html: string): string {
+  const rules = new Map<string, string>();
+  for (const m of html.matchAll(/\sdata-ds-m="([^"]{1,600})"/g)) {
+    const raw = m[1];
+    if (rules.has(raw) || !/^[a-z0-9\-:;#%., ()/]+$/i.test(raw)) continue;
+    const body = raw.split(';').map((d) => {
+      const i = d.indexOf(':'); if (i < 1) return '';
+      const k = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1).trim();
+      return PHONE_PROPS.has(k) && v && !/url|expression|import/i.test(v) ? `${k}:${v} !important` : '';
+    }).filter(Boolean).join(';');
+    if (body) rules.set(raw, `[data-ds-m="${raw}"]{${body}}`);
+  }
+  return rules.size ? `${html}<style data-ds-phone>@media (max-width:749px){${[...rules.values()].join('')}}</style>` : html;
+}
+
 export function transformPage(page: PageContent, booking: BookingConfig = DEFAULT_BOOKING): PageContent {
   const out = { ...page };
-  out.html = fixQuickAddOpeners(fixThemeDefects(fixSquareLinks(bindBooking(dedupeBuilderCss(optimizeHtml(page.html)), booking), booking)));
+  out.html = phoneStyles(fixQuickAddOpeners(fixThemeDefects(fixSquareLinks(bindBooking(dedupeBuilderCss(optimizeHtml(page.html)), booking), booking))));
   // Services book on Square: their product pages drop shopping-only details (quantity, Shop Pay instalments,
   // "+ Free Shipping"). Merchandise pages are unchanged.
   const ph = page.path.match(/^(?:\/es)?\/products\/([^/?#]+)/);
