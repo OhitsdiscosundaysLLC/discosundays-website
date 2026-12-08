@@ -67,7 +67,9 @@ function fixThemeDefects(html: string): string {
   return html
     .replace(/href="833-559-7876"/g, 'href="sms:+18335597876"')
     .replace(/href="\/customer_authentication\/redirect[^"]*"/g, 'href="/account/login"')
-    .replace(/href="((?:\/es)?\/blogs\/news)\?page=1"/g, 'href="$1"');
+    .replace(/href="((?:\/es)?\/blogs\/news)\?page=1"/g, 'href="$1"')
+    // Booking-step lists on the "buy now" product template contain blank <li> items (stray bullets on discosundays.com)
+    .replace(/<div class="product-info">[\s\S]*?<\/ul>/g, (block) => block.replace(/<li>\s*<\/li>/g, '').replace(/<li>(\s*[^<]{1,60}:\s*)<\/li>/g, '<li class="ds-step">$1</li>'));
 }
 
 // The theme's "Choose options" pop-up (quick-add.js) reads the product page's section[id^="MainProduct-"]. Products on

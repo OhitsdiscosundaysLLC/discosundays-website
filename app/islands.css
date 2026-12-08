@@ -42,3 +42,13 @@ quick-add-modal.ds-square-service shopify-payment-terms { display: none !importa
    and the home page news cards print a clock icon with an empty date (articles have no published date). */
 img[src=""],img:not([src]):not([srcset]):not([data-src]){display:none!important}
 time[datetime=""]:not(:has(span:not(:empty))){display:none!important}
+/* "Buy now" product template: the booking-step list inherited the theme's white text on a white page (unreadable on
+   discosundays.com as well). Use the heading colour; step titles (the items ending in ":") in bold. */
+.product-description .product-info li{color:#3d3b42}
+.product-description .product-info li.ds-step{font-weight:600;list-style:none;margin-top:.8em}
+/* The theme's "body ul li::after" bullet dot is meant for text lists, but it also lands on product grid cards, slider
+   slides and the booking-step titles. */
+ul.grid>li::after,ul.slider>li::after,ul[class*="grid"]>li::after,ul[class*="slider"]>li::after,.product-info li.ds-step::after{display:none!important}
+/* Projects video gallery: keep it inside the theme's page width instead of touching both screen edges */
+.ds-yt-feed{max-width:1200px;margin:0 auto;padding:0 40px;box-sizing:border-box}
+@media (max-width:749px){.ds-yt-feed{padding:0 16px}}
