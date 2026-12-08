@@ -5,9 +5,10 @@ import type { Seg } from '@/lib/cms/segments';
 import { BLOCKS, newSectionId } from '@/lib/cms/blocks';
 import { MediaPicker } from './MediaLibrary';
 import { api, Confirm, fmtDate, Modal, StatusPill, useToast } from './ui';
+import StylePanel, { type StyleInfo } from './StylePanel';
 
 type Meta = { path: string; lang: string; status: string; origin: string; hasDraft: boolean; hasFile: boolean; publishedAt: string | null; updatedAt: string | null; doc: PageDoc; translation: { path: string; exists: boolean } };
-type Info = { tag: string; text: string; html: string; textEditable: boolean; href: string | null; newTab: boolean; linkText: string; isImg: boolean; isVideo: boolean; poster: string; isEmbed: boolean; src: string; alt: string; objPos: string; bg: string; hasBg: boolean; isRoot: boolean; placeholder: string | null; value: string | null };
+type Info = { tag: string; text: string; html: string; textEditable: boolean; href: string | null; newTab: boolean; linkText: string; isImg: boolean; isVideo: boolean; poster: string; isEmbed: boolean; src: string; alt: string; objPos: string; bg: string; hasBg: boolean; isRoot: boolean; placeholder: string | null; value: string | null; style?: StyleInfo; hideM?: boolean; hideD?: boolean };
 const WIDTHS = { desktop: 1280, tablet: 820, mobile: 390 } as const;
 const REGION_LABEL: Record<string, string> = { top: 'Top of page', main: 'Page sections', after: 'After the page content' };
 const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&ndash;/g, '–').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
@@ -36,6 +37,8 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
   const docRef = useRef<PageDoc | null>(null);
   const saveTimer = useRef<number>(0);
   const scrollY = useRef(0);
+  const undoStack = useRef<{ seg: string; html: string; t: number }[]>([]);
+  const [undoCount, setUndoCount] = useState(0);
   docRef.current = doc;
   const can = (p: string) => perms.includes(p);
 
@@ -71,6 +74,10 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
       if (m.type === 'select') { setSelSeg(m.seg || null); setInfo(m.info || null); }
       if (m.type === 'global') toast(`The ${m.which} is shared by every page. Edit it in Navigation.`);
       if (m.type === 'change' && m.seg) {
+        const prev = docRef.current?.segments.find((x) => x.id === m.seg)?.html;
+        const top = undoStack.current[undoStack.current.length - 1];
+        // a slider drag sends many small changes: keep them as one undo step
+        if (prev != null && prev !== m.html && !(top && top.seg === m.seg && Date.now() - top.t < 900 && (top.t = Date.now()))) { undoStack.current.push({ seg: m.seg, html: prev, t: Date.now() }); if (undoStack.current.length > 100) undoStack.current.shift(); setUndoCount(undoStack.current.length); }
         setDoc((d) => (d ? { ...d, segments: d.segments.map((s) => (s.id === m.seg ? { ...s, html: m.html } : s)) } : d));
         queueSave();
       }
@@ -85,6 +92,13 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
   const regionsOrder = ['top', 'main', 'after'];
 
   const updateSegs = (fn: (s: Seg[]) => Seg[]) => doc && restructure({ ...doc, segments: fn(doc.segments) });
+  /** Undo the last change made inside a section (text, links, images, styles…). Section moves and deletions are undone from History. */
+  const undo = () => {
+    const last = undoStack.current.pop(); setUndoCount(undoStack.current.length);
+    if (!last || !doc) return;
+    setInfo(null);
+    restructure({ ...doc, segments: doc.segments.map((x) => (x.id === last.seg ? { ...x, html: last.html } : x)) });
+  };
   const move = (id: string, beforeId: string | null) => updateSegs((all) => {
     const s = all.find((x) => x.id === id)!; const rest = all.filter((x) => x.id !== id);
     if (beforeId == null) { const lastIdx = rest.map((x) => x.region === s.region && x.kind === 'section').lastIndexOf(true); rest.splice(lastIdx + 1, 0, s); return rest; }
@@ -135,7 +149,7 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
                   onDragStart={() => setDragId(s.id)} onDragEnd={() => { setDragId(null); setOverId(null); }}
                   onDragOver={(e) => { const d = sections.find((x) => x.id === dragId); if (d && d.region === s.region) { e.preventDefault(); setOverId(s.id); } }}
                   onDrop={(e) => { e.preventDefault(); if (dragId && dragId !== s.id) move(dragId, s.id); setOverId(null); }}
-                  onClick={() => { setSelSeg(s.id); send('', undefined, { type: 'scrollTo', seg: s.id }); }}>
+                  onClick={() => { setSelSeg(s.id); send('', undefined, { type: 'scrollTo', seg: s.id }); send('', undefined, { type: 'selectSeg', seg: s.id }); }}>
                   <span title="Drag to reorder" style={{ color: 'var(--mut)' }}>⋮⋮</span>
                   <span className="lbl" title={s.label}>{decode(s.label || s.id)}</span>
                   <button className="ic" title={s.hidden ? 'Show this section' : 'Hide this section'} onClick={(e) => { e.stopPropagation(); updateSegs((all) => all.map((x) => (x.id === s.id ? { ...x, hidden: !x.hidden } : x))); }}>{s.hidden ? '◌' : '●'}</button>
@@ -161,6 +175,7 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
           {(Object.keys(WIDTHS) as (keyof typeof WIDTHS)[]).map((d) => <button key={d} className={`btn sm ${device === d ? 'pri' : ''}`} onClick={() => setDevice(d)}>{d[0].toUpperCase() + d.slice(1)}</button>)}
           <span className="sub grow" style={{ textAlign: 'center' }}>{saving === 'saving' ? 'Saving draft…' : saving === 'saved' ? 'Draft saved' : saving === 'error' ? 'Not saved — retry' : dirty ? 'Unsaved changes' : meta.hasDraft ? 'Draft not yet published' : 'No unpublished changes'}</span>
           <button className="btn sm" onClick={() => setModal('settings')}>Page settings &amp; SEO</button>
+          <button className="btn sm" disabled={!undoCount} title="Undo the last change in the page" onClick={undo}>↶ Undo</button>
           <button className="btn sm" onClick={() => setModal('versions')}>History</button>
           <button className="btn sm" onClick={async () => { if (dirty) await save(); window.open(`/cms-preview?path=${encodeURIComponent(path)}`, '_blank'); }}>Preview</button>
           {meta.hasDraft && <button className="btn sm" onClick={() => setModal('discard')}>Discard draft</button>}
@@ -173,7 +188,7 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
 
       {/* ---- inspector ---- */}
       <div className="col r">
-        <Inspector info={info} send={send} onPick={(k) => setModal({ pick: k })} selected={selected} onRename={(label) => updateSegs((all) => all.map((x) => (x.id === selSeg ? { ...x, label } : x)))} />
+        <Inspector phoneView={device === 'mobile'} info={info} send={send} onPick={(k) => setModal({ pick: k })} selected={selected} onRename={(label) => updateSegs((all) => all.map((x) => (x.id === selSeg ? { ...x, label } : x)))} />
         <div className="grp">Page</div>
         <div className="sub">Last saved {fmtDate(meta.updatedAt)} · published {fmtDate(meta.publishedAt)}</div>
         <div className="row" style={{ marginTop: 8 }}>
@@ -203,7 +218,7 @@ export default function Editor({ path, perms }: { path: string; perms: string[] 
   );
 }
 
-export function Inspector({ info, send, onPick, selected, onRename }: { info: Info | null; send: (op: string, v?: unknown, extra?: Record<string, unknown>) => void; onPick: (k: 'img' | 'bg' | 'video' | 'poster') => void; selected?: Seg; onRename: (l: string) => void }) {
+export function Inspector({ info, send, onPick, selected, onRename, phoneView = false }: { phoneView?: boolean; info: Info | null; send: (op: string, v?: unknown, extra?: Record<string, unknown>) => void; onPick: (k: 'img' | 'bg' | 'video' | 'poster') => void; selected?: Seg; onRename: (l: string) => void }) {
   const [text, setText] = useState(''); const [href, setHref] = useState(''); const [linkText, setLinkText] = useState(''); const [alt, setAlt] = useState(''); const [embed, setEmbed] = useState(''); const [ph, setPh] = useState(''); const [label, setLabel] = useState('');
   useEffect(() => { setText(info?.text || ''); setHref(info?.href || ''); setLinkText(info?.linkText || ''); setAlt(info?.alt || ''); setEmbed(info?.src || ''); setPh(info?.placeholder || ''); }, [info]);
   useEffect(() => { setLabel(selected?.label || ''); }, [selected]);
@@ -214,7 +229,7 @@ export function Inspector({ info, send, onPick, selected, onRename }: { info: In
         <label className="f"><span>Name in this list</span><input value={label} onChange={(e) => setLabel(e.target.value)} onBlur={() => label !== selected.label && onRename(label)} /></label></>}
       <div className="grp">Selected element</div>
       {!info ? <p className="sub">Click an element in the page: text, a button, an image, a video…</p> : <>
-        <div className="row" style={{ marginBottom: 8 }}><span className="pill">{info.tag}</span><button className="btn sm" onClick={() => send('parent')}>Select parent</button></div>
+        <div className="row" style={{ marginBottom: 8 }}><span className="pill">{info.isRoot ? 'whole section' : info.tag}</span>{!info.isRoot && <><button className="btn sm" onClick={() => send('parent')}>Select parent</button><button className="btn sm" onClick={() => send('root')}>Whole section</button></>}</div>
         {info.textEditable && info.text && <>
           <label className="f"><span>Text {info.html !== info.text && /<[a-z]/i.test(info.html) ? '(formatting kept when you type in the page)' : ''}</span><textarea value={text} onChange={(e) => setText(e.target.value)} style={{ fontFamily: 'inherit', minHeight: 70 }} /></label>
           <div className="row" style={{ marginBottom: 10 }}><button className="btn sm pri" onClick={() => send('text', text, { plain: true })}>Apply text</button><button className="btn sm" onClick={() => send('editText')}>Type in the page</button></div></>}
@@ -239,6 +254,7 @@ export function Inspector({ info, send, onPick, selected, onRename }: { info: In
           <div className="grp">Element</div>
           <div className="row"><button className="btn sm" onClick={() => send('up')}>Move up</button><button className="btn sm" onClick={() => send('down')}>Move down</button><button className="btn sm" onClick={() => send('duplicate')}>Duplicate</button><button className="btn sm bad" onClick={() => send('remove')}>Remove</button></div>
           <p className="sub" style={{ marginTop: 6 }}>Duplicate a card, gallery item, testimonial or list item to add another one like it.</p></>}
+        <StylePanel style={info.style} tag={info.tag} isImg={info.isImg} isRoot={info.isRoot} hideM={!!info.hideM} hideD={!!info.hideD} phoneView={phoneView} send={send} />
       </>}
       <LinkSuggestions />
     </div>
