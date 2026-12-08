@@ -1,3 +1,5 @@
+/* Acme (SIL Open Font License, public/vendor/ext/fonts/acme/OFL.txt): team gallery names, as on the original Elfsight widget */
+@font-face{font-family:'Acme';font-style:normal;font-weight:400;font-display:swap;src:url(/vendor/ext/fonts/acme/Acme-Regular.woff) format('woff')}
 /* Tailwind utilities only (no preflight) so the original theme CSS stays authoritative. */
 @layer theme, utilities;
 @import "tailwindcss/theme.css" layer(theme);
@@ -36,3 +38,7 @@ quick-add-modal.ds-square-service shopify-payment-terms { display: none !importa
 [data-island="google-reviews"]:not(:has(.reputon-card)) { min-height: 500px; }
 @media (min-width: 900px) { [data-island="google-reviews"]:not(:has(.reputon-card)) { min-height: 387px; } }
 @media (min-width: 1200px) { [data-island="google-reviews"]:not(:has(.reputon-card)) { min-height: 398px; } }
+/* Theme defects inherited from Shopify: the testimonial section's quote image has no file (shows a broken-image icon),
+   and the home page news cards print a clock icon with an empty date (articles have no published date). */
+img[src=""],img:not([src]):not([srcset]):not([data-src]){display:none!important}
+time[datetime=""]:not(:has(span:not(:empty))){display:none!important}
