@@ -13,11 +13,16 @@ function build(): (html: string) => string {
   if (fs.existsSync(vfile)) Object.assign(map, JSON.parse(fs.readFileSync(vfile, 'utf8')));
   const videos = map as unknown as Record<string, { mp4: string; poster: string }>;
   const keys = Object.keys(map).filter((k) => !k.startsWith('gifvideo:')).sort((a, b) => b.length - a.length);
-  const re = keys.length ? new RegExp(keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g') : null;
+  // Each optimized URL contains its original ("/opt" + original + ".webp"), so the pattern must not match an original that
+  // is already part of an optimized URL — otherwise HTML that passes through twice (e.g. CMS-saved product pages) gets
+  // "/opt/opt/…​.webp.webp" addresses that do not exist.
+  const re = keys.length ? new RegExp('(?<!/opt)(?:' + keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?!\\.webp)', 'g') : null;
   // Theme hero slides: <div class="slide-bg" data-src="X.gif"><img src="Y.gif" alt="bg"></div>. When X has a video
   // rendition, show it as a muted looping inline video covering the slide (one small download instead of two big GIFs).
   const slide = /<div class="slide-bg" data-src="([^"]+\.gif)">\s*<img src="[^"]+\.gif"([^>]*)>\s*<\/div>/gi;
   return (h) => {
+    // repair addresses already corrupted by earlier double processing
+    h = h.replace(/\/opt(?:\/opt)+\//g, '/opt/').replace(/(\.webp)(?:\.webp)+/g, '$1');
     h = h.replace(slide, (m, gif: string, imgAttrs: string) => {
       const v = videos['gifvideo:' + gif];
       if (!v) return m;
