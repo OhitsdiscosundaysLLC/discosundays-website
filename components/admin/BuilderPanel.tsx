@@ -148,7 +148,9 @@ function AddElement({ onClose, onPick, where, into, target }: { onClose: () => v
   const fits = (type: string) => { const e = EL[type]; return !!e && (!target || target.accepts === '*' || (target.accepts || []).includes(type)) && (!e.parents || (!!target && e.parents.includes(target.id))); };
   const allowed = useMemo(() => LIBRARY.filter((i) => fits(i.type)), [target]); // eslint-disable-line react-hooks/exhaustive-deps
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = allowed.filter((i) => (!cat || i.cat === cat) && words.every((w) => `${i.label} ${i.desc} ${i.key} ${EL[i.type]?.label || ''}`.toLowerCase().includes(w)));
+  // best matches first: exact name, name starts with the search, name contains it, then description-only matches
+  const rank = (i: LibItem) => { const l = i.label.toLowerCase(), qq = q.trim().toLowerCase(); return !qq ? 0 : l === qq ? 0 : l.startsWith(qq) ? 1 : words.every((w) => l.includes(w)) ? 2 : 3; };
+  const shown = allowed.filter((i) => (!cat || i.cat === cat) && words.every((w) => `${i.label} ${i.desc} ${i.key} ${EL[i.type]?.label || ''}`.toLowerCase().includes(w))).sort((a, b) => rank(a) - rank(b));
   const counts = useMemo(() => { const c: Record<string, number> = {}; allowed.forEach((i) => { c[i.cat] = (c[i.cat] || 0) + 1; }); return c; }, [allowed]);
   return (
     <Modal title={`Add an element ${where === 'inside' ? `inside ${into || 'this container'}` : 'after the selected one'}`} onClose={onClose} wide>
