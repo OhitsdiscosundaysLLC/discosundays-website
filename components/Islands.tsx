@@ -11,6 +11,7 @@ import { bindJudgeme } from './islands/judgeme';
 import { bindProductForms } from './islands/productForms';
 import { bindPrintfulEdt } from './islands/printfulEdt';
 import { bindElfsight } from './islands/elfsight';
+import { bindBuilder } from './islands/builder';
 
 declare global {
   interface Window { __dsShim?: boolean; routes?: Record<string, string>; __dsOrigFetch?: typeof fetch; __dsHandle?: (i: RequestInfo | URL, o?: RequestInit) => Promise<Response> }
@@ -136,12 +137,13 @@ export default function Islands({ lang, path }: { lang: string; path: string }) 
         mount(div, <SearchResults lang={lang} />, roots);
       }
     }
+    const unbindB = bindBuilder(); // before contact forms: blocks sending until required fields are filled
     const unbind = bindContactForms();
     const unbindJm = bindJudgeme();
     const unbindPf = bindProductForms(lang);
     const unbindEdt = bindPrintfulEdt(lang);
     const unbindElf = bindElfsight(lang);
-    return () => { unbind(); unbindJm(); unbindPf(); unbindEdt(); unbindElf(); roots.forEach((r) => setTimeout(() => r.unmount())); };
+    return () => { unbindB(); unbind(); unbindJm(); unbindPf(); unbindEdt(); unbindElf(); roots.forEach((r) => setTimeout(() => r.unmount())); };
   }, [lang, path]);
   return null;
 }

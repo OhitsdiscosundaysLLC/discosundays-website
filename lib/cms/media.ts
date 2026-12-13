@@ -8,10 +8,10 @@ import { getEditable, getRow, publish, saveDraft } from './pages';
 import type { PageDoc } from './public';
 import { getSetting, globalKey, setSetting, type GlobalBlock } from './settings';
 
-export type MediaItem = { id?: number; url: string; name: string; folder: string; type: 'image' | 'video' | 'other'; size: number; width?: number | null; height?: number | null; alt?: string; source: 'upload' | 'site'; created_at?: string };
+export type MediaItem = { id?: number; url: string; name: string; folder: string; type: 'image' | 'video' | 'audio' | 'other'; size: number; width?: number | null; height?: number | null; alt?: string; source: 'upload' | 'site'; created_at?: string };
 
 export const typeOf = (name: string, ct = ''): MediaItem['type'] =>
-  /^image\//.test(ct) || /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(name) ? 'image' : /^video\//.test(ct) || /\.(mp4|webm|mov|m4v)$/i.test(name) ? 'video' : 'other';
+  /^image\//.test(ct) || /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(name) ? 'image' : /^video\//.test(ct) || /\.(mp4|webm|mov|m4v)$/i.test(name) ? 'video' : /^audio\//.test(ct) || /\.(mp3|wav|m4a|aac)$/i.test(name) ? 'audio' : 'other';
 
 /** Images and videos that ship with the site (captured from Shopify), read-only. */
 let siteCache: MediaItem[] | null = null;

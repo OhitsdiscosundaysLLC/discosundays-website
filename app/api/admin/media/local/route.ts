@@ -11,7 +11,7 @@ export const POST = adminRoute('media.upload', async ({ req }) => {
   const fd = await req.formData();
   const f = fd.get('file');
   if (!(f instanceof File)) throw bad('No file.');
-  if (typeOf(f.name, f.type) === 'other') throw bad('Only images and videos can be uploaded.');
+  if (typeOf(f.name, f.type) === 'other') throw bad('Only images, videos and audio files can be uploaded.');
   if (f.size > 50 * 1024 * 1024) throw bad('Too large for local storage (50 MB).');
   const dir = path.join(process.cwd(), '.data', 'uploads');
   fs.mkdirSync(dir, { recursive: true });

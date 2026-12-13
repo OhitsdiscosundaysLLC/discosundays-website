@@ -32,7 +32,7 @@ export function bindContactForms(): () => void {
       status.className = `form-status form-status-list form__message ds-form-status`;
       status.setAttribute('tabindex', '-1');
       status.setAttribute('role', ok ? 'status' : 'alert');
-      status.textContent = ok ? custom || MSG[lang].ok : detail || MSG[lang].err;
+      status.textContent = ok ? form.getAttribute('data-ok-message') || custom || MSG[lang].ok : detail || MSG[lang].err;
       form.prepend(status);
       status.focus();
       if (ok) form.reset();

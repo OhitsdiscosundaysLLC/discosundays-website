@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disco Sundays — Visual Builder Specification Catalogue</title>
+<style>
+:root{--ink:#14161c;--mut:#5d6472;--line:#e3e6ec;--bg:#f6f7f9;--card:#fff;--acc:#2346b6;--acc2:#e8edfb;--warn:#8a5a00;--warnbg:#fff6e0}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font:600 16px/1.2 Montserrat,Inter,sans-serif;margin:0;letter-spacing:.01em}
+header .note{font-size:12px;color:var(--warn);background:var(--warnbg);padding:3px 8px;border-radius:6px}
+nav.tabs{display:flex;gap:4px;margin-left:auto}
+nav.tabs button{border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.wrap{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 57px)}
+aside{border-right:1px solid var(--line);background:#fff;display:flex;flex-direction:column;max-height:calc(100vh - 57px);position:sticky;top:57px}
+.filters{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.filters input,.filters select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+.filters .row{display:flex;gap:8px}
+.count{font-size:12px;color:var(--mut)}
+ul.list{list-style:none;margin:0;padding:6px;overflow:auto;flex:1}
+ul.list li button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px;cursor:pointer;font:inherit;align-items:center}
+ul.list li button:hover{background:var(--bg)}
+ul.list li button[aria-current=true]{background:var(--acc2)}
+ul.list .thumb{width:56px;flex:none;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#fafbfc}
+ul.list .thumb svg{display:block;width:100%;height:auto;max-height:44px}
+ul.list .nm{font-weight:500}
+ul.list .sb{font-size:12px;color:var(--mut)}
+ul.list .grp{font:600 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:12px 8px 4px}
+main{padding:24px 32px;max-width:1100px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:0 4px 4px 0}
+.pill.acc{background:var(--acc2);border-color:#c9d4f5;color:var(--acc)}
+h2{font:600 26px/1.2 Montserrat,Inter,sans-serif;margin:4px 0 8px}
+h3{font:600 13px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:24px 0 8px}
+.hero{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:24px;align-items:start}
+.wf{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px}
+.wf svg{display:block;width:100%;height:auto}
+.wf figcaption{font-size:11px;color:var(--mut);margin-top:6px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font-weight:600;font-size:12px}
+tr:last-child td{border-bottom:0}
+ol,ul.b{margin:0;padding-left:20px}
+ol li,ul.b li{margin:3px 0}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat b{display:block;font:600 28px/1.1 Montserrat,Inter,sans-serif}
+.stat span{font-size:12px;color:var(--mut)}
+a{color:var(--acc)}
+.rel button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:2px 10px;margin:0 4px 4px 0;cursor:pointer;font:inherit;font-size:12px;color:var(--acc)}
+code{font:12px "SF Mono",ui-monospace,Menlo,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.secgrid button{all:unset;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:block}
+.secgrid button:hover{border-color:var(--acc)}
+.secgrid svg{width:100%;height:auto;display:block}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:50vh}.hero{grid-template-columns:1fr}main{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Disco Sundays · Visual Builder Specification</h1>
+  <span class="note">Specification for review — not implemented. Wireframes are illustrations.</span>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-tab="elements" aria-selected="false">Elements</button>
+    <button role="tab" data-tab="sections" aria-selected="false">Section templates</button>
+  </nav>
+</header>
+<div class="wrap">
+  <aside>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search elements, aliases, uses…" aria-label="Search">
+      <div class="row">
+        <select id="fc" aria-label="Category"><option value="">All categories</option></select>
+        <select id="fp" aria-label="Phase"><option value="">All phases</option></select>
+      </div>
+      <div class="count" id="cnt"></div>
+    </div>
+    <ul class="list" id="list"></ul>
+  </aside>
+  <main id="main"></main>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const CAT = Object.fromEntries(D.cats.map((c) => [c.id, c]));
+const EL = Object.fromEntries(D.els.map((e) => [e.id, e]));
+const PH = { 1: 'Phase 2 — first release', 2: 'Phase 3', 3: 'Phase 4', 4: 'Phase 5 — later' };
+let tab = 'overview', cur = null;
+for (const c of D.cats) $('#fc').insertAdjacentHTML('beforeend', `<option value="${c.id}">${c.n}. ${esc(c.name)}</option>`);
+for (const [p, l] of Object.entries(PH)) $('#fp').insertAdjacentHTML('beforeend', `<option value="${p}">${l}</option>`);
+
+function matches(e, q) {
+  if (!q) return true;
+  const hay = [e.name, e.sub, e.p, e.aliases.join(' '), e.u.join(' '), CAT[e.cat].name, e.id].join(' ').toLowerCase();
+  return q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
+}
+function renderList() {
+  const q = $('#q').value.trim(), fc = $('#fc').value, fp = $('#fp').value;
+  const ul = $('#list'); ul.innerHTML = '';
+  if (tab === 'sections') {
+    const list = D.secs.filter((s) => !q || [s.n, s.p, s.els].join(' ').toLowerCase().includes(q.toLowerCase()));
+    $('#cnt').textContent = `${list.length} of ${D.secs.length} section templates`;
+    for (const [f, n] of D.fams) {
+      const g = list.filter((s) => s.fam === f); if (!g.length) continue;
+      ul.insertAdjacentHTML('beforeend', `<li class="grp">${esc(n)}</li>`);
+      for (const s of g) ul.insertAdjacentHTML('beforeend', `<li><button data-sec="${s.id}" ${cur === s.id ? 'aria-current="true"' : ''}><span class="thumb">${s.svg}</span><span><span class="nm">${esc(s.n)}</span></span></button></li>`);
+    }
+    return;
+  }
+  const list = D.els.filter((e) => (!fc || e.cat === fc) && (!fp || String(e.ph) === fp) && matches(e, q));
+  $('#cnt').textContent = `${list.length} of ${D.els.length} element records`;
+  for (const c of D.cats) {
+    const g = list.filter((e) => e.cat === c.id); if (!g.length) continue;
+    ul.insertAdjacentHTML('beforeend', `<li class="grp">${c.n}. ${esc(c.name)} · ${g.length}</li>`);
+    for (const e of g) ul.insertAdjacentHTML('beforeend', `<li><button data-el="${e.id}" ${cur === e.id ? 'aria-current="true"' : ''}><span class="thumb">${e.svg}</span><span><span class="nm">${esc(e.name)}</span><br><span class="sb">${esc(e.sub)} · ${D.phases[e.ph]}</span></span></button></li>`);
+  }
+}
+function showEl(id) {
+  const e = EL[id], c = CAT[e.cat]; cur = id;
+  const st = { ...c.states, ...(e.st || {}) }, rs = { ...c.resp, ...(e.r || {}) };
+  const usedIn = D.secs.filter((s) => s.els.includes(id));
+  $('#main').innerHTML = `
+  <div><span class="pill acc">${c.n}. ${esc(c.name)} › ${esc(e.sub)}</span><span class="pill">${esc(D.kinds[e.kind])}</span><span class="pill">${PH[e.ph]}</span><span class="pill">renderer <code>${esc(e.rd)}</code></span></div>
+  <h2>${esc(e.name)}</h2>
+  ${e.aliases.length ? `<p class="count">Also covers: ${esc(e.aliases.join(', '))}</p>` : ''}
+  <div class="hero"><figure class="wf" style="margin:0">${e.svg}<figcaption>Wireframe illustration of the specified design — not a screenshot.</figcaption></figure>
+  <div><p><b>Purpose.</b> ${esc(e.p)}</p><p><b>Use cases.</b> ${esc(e.u.join('; '))}</p><p><b>Typical pages.</b> ${esc(e.pg)}</p><p><b>Default appearance.</b> ${esc(e.vis)}</p></div></div>
+  ${e.rel.length ? `<h3>Related</h3><div class="rel">${e.rel.map((r) => EL[r] ? `<button data-el="${r}">${esc(EL[r].name)}</button>` : `<span class="pill">${esc(r)}</span>`).join('')}</div>` : ''}
+  <h3>Content fields</h3><table><tr><th>Field</th><th>Required</th><th>Repeatable</th><th>Source</th></tr>${e.f.length ? e.f.map((f) => `<tr><td>${esc(f.label)}</td><td>${f.req ? 'Yes' : '—'}</td><td>${f.rep ? 'Yes' : '—'}</td><td>${f.dyn ? 'Bound to site data' : f.auto ? 'Automatic' : 'Owner-entered'}</td></tr>`).join('') : '<tr><td colspan="4">None — purely visual</td></tr>'}</table>
+  <h3>Settings</h3><div class="box"><ul class="b">${e.s.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="count" style="margin:8px 0 0">Panel tabs: ${esc(c.groups.join(' · '))}</p></div>
+  <h3>Children, interactions, visitor experience</h3><div class="box"><p><b>Children / nesting.</b> ${esc(e.ch)}</p><p><b>Interactions.</b> ${esc(e.ix)}</p><p style="margin:0"><b>Visitor.</b> ${esc(e.vx)}</p></div>
+  <h3>Owner workflow</h3><div class="box"><ol>${e.own.map((s) => `<li>${md(s)}</li>`).join('')}</ol></div>
+  <h3>States</h3><table><tr><th>State</th><th>Behaviour</th></tr>${Object.entries(st).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+  <h3>Responsive</h3><table><tr><th>Breakpoint</th><th>Behaviour</th></tr>${D.bps.map((b) => `<tr><td>${b.name}<br><span class="count">${b.range}</span></td><td>${esc(rs[b.key])}</td></tr>`).join('')}</table>
+  <h3>Accessibility and motion</h3><div class="box"><p>${esc(e.a)} ${esc(c.a11y)}</p><p style="margin:0"><b>Motion.</b> ${esc(e.mo || c.motion)}</p></div>
+  <h3>Data and integrations</h3><div class="box">${esc(e.data)} ${esc(c.data)}</div>
+  <h3>Acceptance tests</h3><div class="box"><ul class="b">${e.t.map((t) => `<li>${esc(t)}</li>`).join('')}<li>Plus ${D.tests.length} common tests: ${esc(D.tests.join('; '))}.</li></ul></div>
+  ${usedIn.length ? `<h3>Used in section templates</h3><div class="rel">${usedIn.map((s) => `<button data-sec="${s.id}">${esc(s.n)}</button>`).join('')}</div>` : ''}`;
+  renderList(); window.scrollTo(0, 0); history.replaceState(null, '', '#' + id);
+}
+function showSec(id) {
+  const s = D.secs.find((x) => x.id === id); cur = id;
+  const known = (s.els.match(/[a-z0-9]+(?:-[a-z0-9]+)+|\b(?:tabs|map|countdown|schedule|timeline)\b/g) || []).filter((x, i, a) => EL[x] && a.indexOf(x) === i);
+  $('#main').innerHTML = `<span class="pill acc">${esc(D.fams.find((f) => f[0] === s.fam)[1])}</span><span class="pill">Section template</span>
+  <h2>${esc(s.n)}</h2><p>${esc(s.p)}</p>
+  <figure class="wf" style="margin:0;max-width:560px">${s.svg}<figcaption>Wireframe illustration — not a screenshot.</figcaption></figure>
+  <h3>Element tree</h3><div class="box"><code>${esc(s.els)}</code></div>
+  <h3>Built from</h3><div class="rel">${known.map((k) => `<button data-el="${k}">${esc(EL[k].name)}</button>`).join('')}</div>
+  <h3>Variants · owner edits · responsive</h3><div class="box"><p><b>Variants.</b> ${esc(s.v.join(' · '))}</p><p><b>Owner edits.</b> ${esc(s.f.join(', '))}</p><p style="margin:0"><b>Responsive.</b> ${esc(s.rsp)}</p></div>`;
+  renderList(); window.scrollTo(0, 0); history.replaceState(null, '', '#s-' + id);
+}
+function overview() {
+  const k = D.counts; cur = null;
+  const per = D.cats.map((c) => { const l = D.els.filter((e) => e.cat === c.id); return `<tr><td>${c.n}</td><td><a href="#" data-cat="${c.id}">${esc(c.name)}</a></td><td>${l.length}</td>${[1, 2, 3, 4].map((p) => `<td>${l.filter((e) => e.ph === p).length}</td>`).join('')}</tr>`; }).join('');
+  $('#main').innerHTML = `<h2>Specification catalogue</h2>
+  <p>Every element and section template proposed for the Disco Sundays visual builder, each with its own specification and a wireframe. Nothing here is built yet: this is the review document required before any change to the live site. Generated __STAMP__.</p>
+  <div class="grid3"><div class="stat"><b>${k.elements}</b><span>distinct element records</span></div><div class="stat"><b>${k.sections}</b><span>section templates</span></div><div class="stat"><b>${k.categories}</b><span>categories</span></div><div class="stat"><b>${k.renderers}</b><span>renderer families (shared code)</span></div><div class="stat"><b>${k.aliases}</b><span>extra names merged as aliases (not counted)</span></div><div class="stat"><b>${k.crossListings}</b><span>cross-listings (not counted twice)</span></div></div>
+  <h3>By category and delivery phase</h3><table><tr><th>#</th><th>Category</th><th>Records</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th></tr>${per}</table>
+  <h3>Delivery phases</h3><div class="box"><ul class="b"><li><b>Phase 1 (this document)</b> — specification and review; no live changes.</li><li><b>Phase 2</b> — builder core (element tree, canvas, navigator, property panel, tokens, undo, drafts/preview/publish) + the ${k.byPhase.P2} P2 elements, in staging.</li><li><b>Phase 3</b> — ${k.byPhase.P3} elements, components and templates library, media upgrades.</li><li><b>Phase 4</b> — ${k.byPhase.P4} elements, integrations needing owner credentials (Square API, Shopify, GA4/GSC), Disco AI Studio.</li><li><b>Phase 5</b> — ${k.byPhase.P5} later/optional elements.</li></ul></div>
+  <h3>How to review</h3><div class="box">Use <b>Elements</b> to browse by category or search (aliases are searchable — try “counter” or “mega menu”). Each record shows purpose, appearance, content fields, settings, owner workflow, states, responsive behaviour, accessibility, data and acceptance tests. <b>Section templates</b> shows the ${k.sections} pre-built compositions and which elements they use.</div>`;
+  renderList(); history.replaceState(null, '', location.pathname);
+}
+function setTab(t) {
+  tab = t; document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === t));
+  if (t === 'overview') overview(); else if (t === 'elements') showEl(cur && EL[cur] ? cur : D.els[0].id); else showSec(D.secs.find((s) => s.id === cur) ? cur : D.secs[0].id);
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-el],[data-sec],[data-tab],[data-cat]'); if (!b) return;
+  if (b.dataset.tab) return setTab(b.dataset.tab);
+  if (b.dataset.cat) { ev.preventDefault(); $('#fc').value = b.dataset.cat; tab = 'elements'; setTab('elements'); return showEl(D.els.find((e) => e.cat === b.dataset.cat).id); }
+  if (b.dataset.el) { if (tab !== 'elements') { tab = 'elements'; document.querySelectorAll('nav.tabs button').forEach((x) => x.setAttribute('aria-selected', x.dataset.tab === 'elements')); } return showEl(b.dataset.el); }
+  if (b.dataset.sec) { if (tab !== 'sections') { tab = 'sections'; document.querySelectorAll('nav.tabs button').forEach((x) => x.setAttribute('aria-selected', x.dataset.tab === 'sections')); } return showSec(b.dataset.sec); }
+});
+['#q', '#fc', '#fp'].forEach((s) => $(s).addEventListener('input', () => { if (tab === 'overview') { tab = 'elements'; document.querySelectorAll('nav.tabs button').forEach((x) => x.setAttribute('aria-selected', x.dataset.tab === 'elements')); } renderList(); }));
+const h = location.hash.slice(1);
+if (h.startsWith('s-') && D.secs.find((s) => s.id === h.slice(2))) { tab = 'sections'; setTab('sections'); showSec(h.slice(2)); }
+else if (EL[h]) { tab = 'elements'; setTab('elements'); showEl(h); }
+else overview();
+</script>
+</body>
+</html>

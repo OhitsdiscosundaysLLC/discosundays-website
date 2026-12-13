@@ -7,6 +7,7 @@ import { json, one, q } from './db';
 import { invalidateSnapshot, type PageDoc } from './public';
 import { BLOCKS, newSectionId } from './blocks';
 import { footerOf, headerOf, segment, type Seg } from './segments';
+import { cleanTree, renderSection } from '../builder/render';
 
 /**
  * Page rows (table `pages`):
@@ -80,9 +81,19 @@ export async function getEditable(path: string) {
 }
 
 function checkDoc(doc: PageDoc, path: string): PageDoc {
-  if (!doc || !Array.isArray(doc.segments) || !doc.segments.every((s: Seg) => typeof s.html === 'string' && typeof s.id === 'string')) throw bad('The page content is not valid.');
+  if (!doc || !Array.isArray(doc.segments) || !doc.segments.every((s: Seg) => (typeof s.html === 'string' || s.tree) && typeof s.id === 'string')) throw bad('The page content is not valid.');
   if (JSON.stringify(doc).length > 4_000_000) throw bad('The page is too large (over 4 MB).');
-  return { ...doc, path, v: 1, lang: langOf(path) };
+  const lang = langOf(path) as 'en' | 'es';
+  // Visual-builder sections: the tree is cleaned and the HTML is always rendered here, never taken from the browser.
+  const segments = doc.segments.map((s: Seg) => {
+    if (!s.tree) { const { tree: _t, ...rest } = s; return rest as Seg; }
+    if (!/^shopify-section-b_[a-z0-9]{6,16}$/.test(s.id)) throw bad('A builder section has an invalid id.');
+    if (!['top', 'main', 'after'].includes(s.region)) throw bad('Builder sections can only be placed in the page body.');
+    const { tree } = cleanTree(s.tree);
+    if (!tree) throw bad(`The builder section “${s.label || s.id}” is not valid.`);
+    return { id: s.id, kind: 'section' as const, region: s.region, label: (s.label || 'Builder section').slice(0, 120), ...(s.hidden ? { hidden: true } : {}), tree, html: renderSection(s.id, tree, lang) };
+  });
+  return { ...doc, segments, path, v: 1, lang };
 }
 
 async function upsert(path: string, patch: { draft?: PageDoc | null; published?: PageDoc | null; status?: string; origin?: string }, user: AdminUser) {

@@ -18,7 +18,8 @@ import type { ChildNode, Element } from 'domhandler';
  * "section" segments are editable / movable / hideable; "raw" segments are kept verbatim.
  */
 export type Region = 'head' | 'header' | 'top' | 'main-open' | 'main' | 'main-close' | 'after' | 'footer' | 'tail';
-export type Seg = { id: string; kind: 'section' | 'raw'; region: Region; html: string; hidden?: boolean; label?: string };
+import type { BNode } from '../builder/schema';
+export type Seg = { id: string; kind: 'section' | 'raw'; region: Region; html: string; hidden?: boolean; label?: string; /** visual-builder section: html is rendered from this tree on the server */ tree?: BNode };
 
 const isEl = (n: ChildNode): n is Element => n.type === 'tag' || n.type === 'script' || n.type === 'style';
 
