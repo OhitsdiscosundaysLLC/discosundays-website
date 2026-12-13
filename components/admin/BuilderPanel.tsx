@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATS, EL, ELEMENTS, ICON_OPTIONS } from '@/lib/builder/elements';
+import { PRESETS, type PresetNode } from '@/lib/builder/presets';
 import { BREAKPOINTS, COLOR_TOKENS, newNodeId, type BNode, type BP, type Field, type StyleProps } from '@/lib/builder/schema';
 import type { Issue } from '@/lib/builder/render';
 import { MediaPicker } from './MediaLibrary';
@@ -23,6 +24,17 @@ function findParent(t: BNode, id: string): BNode | null { for (const c of t.chil
 function mapTree(t: BNode, fn: (n: BNode) => BNode): BNode { const n = fn(t); return n.children ? { ...n, children: n.children.map((c) => mapTree(c, fn)) } : n; }
 export function reId(n: BNode): BNode { return { ...structuredClone(n), id: newNodeId(), children: n.children?.map(reId) }; }
 const clone = <T,>(x: T): T => structuredClone(x);
+/** Builds a node from a library preset: element defaults + the preset's settings, children included. */
+function fromPreset(pn: PresetNode): BNode {
+  const d = EL[pn.type];
+  return { id: newNodeId(), type: pn.type, ...(pn.name ? { name: pn.name } : {}), props: { ...clone(d.defaults), ...clone(pn.props) }, ...(pn.styles ? { styles: clone(pn.styles) } : {}), ...(d.container ? { children: (pn.children || []).map(fromPreset) } : {}) };
+}
+/** Every entry of the element library: each element plus each catalogue record set up as a preset. */
+type LibItem = { key: string; label: string; cat: string; desc: string; type: string; preset?: PresetNode };
+const LIBRARY: LibItem[] = [
+  ...ELEMENTS.filter((e) => e.id !== 'section').map((e) => ({ key: e.id, label: e.label, cat: e.cat, desc: e.desc, type: e.id })),
+  ...PRESETS.map((p) => ({ key: 'p:' + p.id, label: p.label, cat: p.cat, desc: p.desc, type: p.node.type, preset: p.node })),
+].sort((a, b) => a.label.localeCompare(b.label));
 function defaultsOf(type: string): BNode {
   const d = EL[type];
   return { id: newNodeId(), type, props: clone(d.defaults), ...(d.container ? { children: [] } : {}) };
@@ -70,8 +82,8 @@ export default function BuilderPanel({ tree, selected, onSelect, onChange, servi
     if (n?.children?.length && !confirm(`Delete “${n.name || EL[n.type]?.label}” and the ${n.children.length} element(s) inside it?`)) return;
     setNode(p.id, (x) => ({ ...x, children: x.children!.filter((c) => c.id !== id) })); onSelect(p.id);
   }
-  function insert(type: string, where: 'inside' | 'after') {
-    const nn = defaultsOf(type);
+  function insert(item: string | PresetNode, where: 'inside' | 'after') {
+    const nn = typeof item === 'string' ? defaultsOf(item) : fromPreset(item);
     const target = where === 'inside' && EL[node.type]?.container ? node : findParent(tree, node.id) || tree;
     if (target === node) setNode(node.id, (n) => ({ ...n, children: [...(n.children || []), nn] }));
     else { const i = (target.children || []).findIndex((c) => c.id === node.id); setNode(target.id, (n) => { const ch = [...(n.children || [])]; ch.splice(i < 0 ? ch.length : i + 1, 0, nn); return { ...n, children: ch }; }); }
@@ -131,17 +143,29 @@ function Navigator({ tree, selected, onSelect, issues }: { tree: BNode; selected
   return <div className="navtree" role="tree" aria-label="Elements in this section">{row(tree, 0)}</div>;
 }
 
-function AddElement({ onClose, onPick, where, into, target }: { onClose: () => void; onPick: (t: string) => void; where: string; into?: string; target?: (typeof ELEMENTS)[number] }) {
+function AddElement({ onClose, onPick, where, into, target }: { onClose: () => void; onPick: (t: string | PresetNode) => void; where: string; into?: string; target?: (typeof ELEMENTS)[number] }) {
   const [q, setQ] = useState(''); const [cat, setCat] = useState('');
-  const list = useMemo(() => ELEMENTS.filter((e) => e.id !== 'section' && (!target || target.accepts === '*' || (target.accepts || []).includes(e.id)) && (!e.parents || (!!target && e.parents.includes(target.id))) && (!cat || e.cat === cat) && (!q || `${e.label} ${e.desc} ${e.id}`.toLowerCase().includes(q.toLowerCase()))), [q, cat, target]);
+  const fits = (type: string) => { const e = EL[type]; return !!e && (!target || target.accepts === '*' || (target.accepts || []).includes(type)) && (!e.parents || (!!target && e.parents.includes(target.id))); };
+  const allowed = useMemo(() => LIBRARY.filter((i) => fits(i.type)), [target]); // eslint-disable-line react-hooks/exhaustive-deps
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = allowed.filter((i) => (!cat || i.cat === cat) && words.every((w) => `${i.label} ${i.desc} ${i.key} ${EL[i.type]?.label || ''}`.toLowerCase().includes(w)));
+  const counts = useMemo(() => { const c: Record<string, number> = {}; allowed.forEach((i) => { c[i.cat] = (c[i.cat] || 0) + 1; }); return c; }, [allowed]);
   return (
     <Modal title={`Add an element ${where === 'inside' ? `inside ${into || 'this container'}` : 'after the selected one'}`} onClose={onClose} wide>
-      <div className="row" style={{ marginBottom: 10 }}><input autoFocus placeholder="Search (e.g. button, image, FAQ, booking)" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1 }} />
-        <select value={cat} onChange={(e) => setCat(e.target.value)} style={{ width: 'auto' }}><option value="">All categories</option>{CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-      <p className="sub">{list.length} elements</p>
-      <div className="grid g3">{list.map((e) => (
-        <button key={e.id} className="card" style={{ textAlign: 'left', cursor: 'pointer', color: 'inherit' }} onClick={() => onPick(e.id)}>
-          <b>{e.label}</b>{e.container && <span className="pill" style={{ marginLeft: 6 }}>container</span>}<div className="sub">{e.desc}</div></button>))}</div>
+      <div className="row" style={{ marginBottom: 10 }}><input autoFocus placeholder="Search everything (e.g. button, gallery, FAQ, booking, countdown)" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1 }} /></div>
+      <div style={{ display: 'grid', gridTemplateColumns: '190px 1fr', gap: 14, minHeight: 360 }}>
+        <div role="tablist" aria-label="Categories" style={{ display: 'flex', flexDirection: 'column', gap: 2, maxHeight: '60vh', overflow: 'auto' }}>
+          <button type="button" role="tab" aria-selected={!cat} className={`btn sm ${!cat ? 'pri' : 'ghost'}`} style={{ justifyContent: 'space-between' }} onClick={() => setCat('')}>All <span>{allowed.length}</span></button>
+          {CATS.filter(([k]) => counts[k]).map(([k, l]) => <button type="button" role="tab" aria-selected={cat === k} key={k} className={`btn sm ${cat === k ? 'pri' : 'ghost'}`} style={{ justifyContent: 'space-between', whiteSpace: 'normal', textAlign: 'left' }} onClick={() => setCat(k)}>{l} <span>{counts[k]}</span></button>)}
+        </div>
+        <div style={{ maxHeight: '60vh', overflow: 'auto' }}>
+          <p className="sub" style={{ marginTop: 0 }}>{shown.length} {shown.length === 1 ? 'element' : 'elements'}{q ? ` matching “${q}”` : ''} — click one to add it. You can change everything afterwards.</p>
+          <div className="grid g3">{shown.map((i) => (
+            <button key={i.key} type="button" className="card" style={{ textAlign: 'left', cursor: 'pointer', color: 'inherit', padding: 12 }} onClick={() => onPick(i.preset || i.type)}>
+              <b>{i.label}</b>{EL[i.type]?.container && <span className="pill" style={{ marginLeft: 6 }}>holds elements</span>}<div className="sub" style={{ marginTop: 4 }}>{i.desc}</div></button>))}</div>
+          {!shown.length && <p className="sub">Nothing matches. Try another word, or pick “All”.</p>}
+        </div>
+      </div>
     </Modal>
   );
 }

@@ -7,6 +7,7 @@
 import { esc, safeColor, safeEmbed, safeHref, safeMedia, sanitizeRich, type BNode, type Field, type StyleMap } from './schema';
 import { aAttrs, ALIGN, BTN_STYLE, btnCls, ext, F, HEAD_SIZES, href, icon, ICON_OPTIONS, img, LEVELS, list, s, t, tgt, type P } from './kit';
 import { ELEMENTS2 } from './elements2';
+import { ELEMENTS3 } from './elements3';
 export { icon, ICON_OPTIONS };
 
 export type Ctx = { lang: 'en' | 'es' };
@@ -27,8 +28,9 @@ export type ElementDef = {
 };
 export const CATS: [string, string][] = [
   ['structure', 'Structure and layout'], ['text', 'Text'], ['buttons', 'Buttons'], ['images', 'Images'], ['video', 'Video and embeds'],
-  ['cards', 'Cards'], ['services', 'Services and booking'], ['interactive', 'Accordions'], ['data', 'Information'], ['marketing', 'Marketing'],
+  ['cards', 'Cards'], ['services', 'Services and booking'], ['interactive', 'Interactive'], ['data', 'Information'], ['marketing', 'Marketing'],
   ['gallery', 'Galleries'], ['social', 'Social and contact'], ['forms', 'Forms'], ['audio', 'Audio'],
+  ['nav', 'Navigation'], ['products', 'Products and shop'], ['blog', 'Blog and news'], ['advanced', 'Advanced and effects'],
 ];
 
 /* ---------- families ---------- */
@@ -263,6 +265,6 @@ const social: ElementDef[] = [
     render: (n, a) => { const e = safeHref(`mailto:${s(n.props, 'email')}`); const ph = safeHref(`tel:${s(n.props, 'phone')}`); return `<div ${a.replace('class="', 'class="dsb-btns ')}>${e ? `<a class="button button--secondary" href="${esc(e)}">${icon('mail', 18)} ${t(n.props.email)}</a>` : ''}${ph ? `<a class="button button--secondary" href="${esc(ph)}">${icon('phone', 18)} ${t(n.props.phone)}</a>` : ''}</div>`; } },
 ];
 
-export const ELEMENTS: ElementDef[] = [...containers, ...layoutBits, ...textEls, ...buttons, ...bookingEls, ...images, ...videoEls, ...cards, ...accordions, ...info, ...marketing, ...galleries, ...social, ...ELEMENTS2];
+export const ELEMENTS: ElementDef[] = [...containers, ...layoutBits, ...textEls, ...buttons, ...bookingEls, ...images, ...videoEls, ...cards, ...accordions, ...info, ...marketing, ...galleries, ...social, ...ELEMENTS2, ...ELEMENTS3];
 export const EL: Record<string, ElementDef> = Object.fromEntries(ELEMENTS.map((e) => [e.id, e]));
 export const colorOk = safeColor;

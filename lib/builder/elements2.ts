@@ -24,9 +24,9 @@ const interactive: ElementDef[] = [
     render: (n, a) => { const it = list(n.props, 'items');
       return `<div ${a.replace('class="', 'class="dsb-tabs ')} data-dsb-tabs data-style="${t(n.props.style)}"><div class="dsb-tablist" role="tablist">${it.map((i, k) => `<button type="button" role="tab" id="${uid(n.id, 't' + k)}" aria-controls="${uid(n.id, 'p' + k)}" aria-selected="${k === 0}" tabindex="${k === 0 ? 0 : -1}">${t(i.title)}</button>`).join('')}</div>${it.map((i, k) => `<div class="dsb-tabpanel rte" role="tabpanel" id="${uid(n.id, 'p' + k)}" aria-labelledby="${uid(n.id, 't' + k)}" tabindex="0">${sanitizeRich(i.html)}</div>`).join('')}</div>`; } },
   { id: 'modal', label: 'Pop-up (button + window)', cat: 'interactive', desc: 'A button that opens a window with text. Closes with Esc, the ✕ button or a click outside.',
-    fields: [F.text('label', 'Button label', 60, true), F.sel('style', 'Button style', BTN_STYLE), F.text('title', 'Window title', 120, true), F.rich('html', 'Window text')],
+    fields: [F.text('label', 'Button label', 60, true), F.sel('style', 'Button style', BTN_STYLE), F.text('title', 'Window title', 120, true), F.rich('html', 'Window text'), F.sel('look', 'Window opens', [['center', 'In the middle'], ['right', 'As a side drawer (right)'], ['left', 'As a side drawer (left)'], ['bottom', 'From the bottom']])],
     defaults: { label: 'More details', style: 'secondary', title: 'Details', html: '<p>Write the details here.</p>' },
-    render: (n, a) => `<div ${a}><button type="button" class="${btnCls(s(n.props, 'style') || 'secondary')}" data-dsb-open="${uid(n.id, 'm')}" aria-haspopup="dialog">${t(n.props.label)}</button><dialog class="dsb-dialog" id="${uid(n.id, 'm')}" aria-labelledby="${uid(n.id, 'mt')}"><div class="dsb-dialog-in"><button type="button" class="dsb-x" data-dsb-close aria-label="Close">✕</button><h2 class="h2" id="${uid(n.id, 'mt')}">${t(n.props.title)}</h2><div class="rte">${sanitizeRich(n.props.html)}</div></div></dialog></div>` },
+    render: (n, a) => `<div ${a}><button type="button" class="${btnCls(s(n.props, 'style') || 'secondary')}" data-dsb-open="${uid(n.id, 'm')}" aria-haspopup="dialog">${t(n.props.label)}</button><dialog class="dsb-dialog dsb-dlg-${t(n.props.look || 'center')}" id="${uid(n.id, 'm')}" aria-labelledby="${uid(n.id, 'mt')}"><div class="dsb-dialog-in"><button type="button" class="dsb-x" data-dsb-close aria-label="Close">✕</button><h2 class="h2" id="${uid(n.id, 'mt')}">${t(n.props.title)}</h2><div class="rte">${sanitizeRich(n.props.html)}</div></div></dialog></div>` },
   { id: 'image-carousel', label: 'Image carousel', cat: 'interactive', desc: 'Images that slide sideways with previous/next buttons (swipe on phones). Optional autoplay always has a pause button.',
     fields: [imgs(30), F.sel('ratio', 'Shape', [['16-9', '16:9'], ['4-3', '4:3'], ['1-1', 'Square'], ['3-4', 'Portrait']]), F.sel('perView', 'Images visible on desktop', [['1', '1'], ['2', '2'], ['3', '3']]), F.bool('autoplay', 'Autoplay (pauses on hover/focus; off with reduced motion)')],
     defaults: { images: [], ratio: '16-9', perView: '1', autoplay: false }, styles: { base: { radius: 10 } },
@@ -63,7 +63,7 @@ function carousel(id: string, a: string, items: P[], ratio: string, per: string,
 }
 
 /* ---------- forms (submitted by the existing contact-form pipeline) ---------- */
-const FIELD_TYPES = ['text-field', 'email-field', 'telephone-field', 'textarea-field', 'select-dropdown', 'checkbox-field', 'radio-buttons', 'consent-checkbox'];
+const FIELD_TYPES = ['text-field', 'email-field', 'telephone-field', 'textarea-field', 'select-dropdown', 'checkbox-field', 'radio-buttons', 'consent-checkbox', 'number-field', 'date-field', 'time-field', 'multi-select', 'range-field', 'hidden-field', 'form-heading'];
 const fname = (label: unknown) => `contact[${String(label || 'Field').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'Field'}]`;
 const fieldBase = (id: string, label: string, desc: string, extra: Field[], defaults: P, render: (n: { id: string; props: P }, a: string) => string): ElementDef => ({
   id, label, cat: 'forms', desc, parents: ['contact-form'],
@@ -71,6 +71,26 @@ const fieldBase = (id: string, label: string, desc: string, extra: Field[], defa
 });
 const inputField = (type: string, ac: string, fixedName?: string) => (n: { id: string; props: P }, a: string) => `<div ${a.replace('class="', 'class="dsb-field ')}><label for="${uid(n.id, 'f')}">${t(n.props.label)}${n.props.required ? ' <span aria-hidden="true">*</span>' : ''}</label><input id="${uid(n.id, 'f')}" type="${type}" name="${esc(fixedName || fname(n.props.label))}"${ac ? ` autocomplete="${ac}"` : ''}${type === 'tel' ? ' inputmode="tel"' : ''} placeholder="${t(n.props.placeholder)}"${n.props.required ? ' required aria-required="true"' : ''} maxlength="200"></div>`;
 const optList = (p: P) => s(p, 'options').split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 40);
+const lbl = (n: { id: string; props: P }) => `<label for="${uid(n.id, 'f')}">${t(n.props.label)}${n.props.required ? ' <span aria-hidden="true">*</span>' : ''}</label>`;
+const req = (p: P) => (p.required ? ' required aria-required="true"' : '');
+const moreFields: ElementDef[] = [
+  fieldBase('number-field', 'Number field', 'A number (e.g. how many songs, budget).', [{ key: 'min', label: 'Lowest', type: 'number', min: -1000000, max: 1000000 }, { key: 'max', label: 'Highest', type: 'number', min: -1000000, max: 1000000 }], { label: 'Number of songs', min: 0, max: 100 },
+    (n, a) => `<div ${a.replace('class="', 'class="dsb-field ')}>${lbl(n)}<input id="${uid(n.id, 'f')}" type="number" inputmode="numeric" name="${esc(fname(n.props.label))}" min="${Number(n.props.min) || 0}" max="${Number(n.props.max) || 100}"${req(n.props)}></div>`),
+  fieldBase('date-field', 'Date picker', 'A date (the phone or browser shows its own calendar).', [], { label: 'Preferred date' },
+    (n, a) => `<div ${a.replace('class="', 'class="dsb-field ')}>${lbl(n)}<input id="${uid(n.id, 'f')}" type="date" name="${esc(fname(n.props.label))}"${req(n.props)}></div>`),
+  fieldBase('time-field', 'Time picker', 'A time of day.', [], { label: 'Preferred time' },
+    (n, a) => `<div ${a.replace('class="', 'class="dsb-field ')}>${lbl(n)}<input id="${uid(n.id, 'f')}" type="time" name="${esc(fname(n.props.label))}"${req(n.props)}></div>`),
+  fieldBase('multi-select', 'Multi-select', 'Pick several options from a list (one option per line).', [F.area('options', 'Options (one per line)', 2000)], { label: 'Services you need', options: 'Recording\nMixing\nMastering\nPodcast' },
+    (n, a) => `<fieldset ${a.replace('class="', 'class="dsb-field dsb-choice dsb-multi ')}><legend>${t(n.props.label)}</legend>${optList(n.props).map((o, k) => `<label class="dsb-chip"><input type="checkbox" name="${esc(fname(`${n.props.label} ${k + 1}`))}" value="${t(o)}"> <span>${t(o)}</span></label>`).join('')}</fieldset>`),
+  fieldBase('range-field', 'Slider', 'Choose a value on a slider (e.g. budget).', [{ key: 'min', label: 'Lowest', type: 'number', min: 0, max: 1000000 }, { key: 'max', label: 'Highest', type: 'number', min: 1, max: 1000000 }, F.text('unit', 'Unit (e.g. $)', 6)], { label: 'Budget', min: 100, max: 5000, unit: '$' },
+    (n, a) => { const mn = Number(n.props.min) || 0, mx = Number(n.props.max) || 100; return `<div ${a.replace('class="', 'class="dsb-field ')}>${lbl(n)}<input id="${uid(n.id, 'f')}" type="range" name="${esc(fname(n.props.label))}" min="${mn}" max="${mx}" value="${Math.round((mn + mx) / 2)}" data-dsb-range="${t(n.props.unit)}"><output>${t(n.props.unit)}${Math.round((mn + mx) / 2)}</output></div>`; }),
+  { id: 'hidden-field', label: 'Hidden field', cat: 'forms', desc: 'A value sent with the form that visitors don’t see (e.g. which page or campaign the form is on).', parents: ['contact-form'],
+    fields: [F.text('label', 'Name', 60, true), F.text('value', 'Value', 200)], defaults: { label: 'Source', value: 'Landing page' },
+    render: (n, a) => `<div ${a} hidden><input type="hidden" name="${esc(fname(n.props.label))}" value="${t(n.props.value)}"></div>` },
+  { id: 'form-heading', label: 'Form text / step title', cat: 'forms', desc: 'A heading or short note between fields (e.g. “Step 2 — About your project”).', parents: ['contact-form'],
+    fields: [F.text('title', 'Heading', 120), F.text('text', 'Note', 300)], defaults: { title: 'About your project', text: '' },
+    render: (n, a) => `<div ${a.replace('class="', 'class="dsb-fhead ')}>${s(n.props, 'title') ? `<p class="h4">${t(n.props.title)}</p>` : ''}${s(n.props, 'text') ? `<p>${t(n.props.text)}</p>` : ''}</div>` },
+];
 const formFields: ElementDef[] = [
   fieldBase('text-field', 'Text field', 'A one-line answer (e.g. name, artist name).', [F.text('placeholder', 'Hint inside the box', 80), F.sel('auto', 'Browser autofill', [['', 'None'], ['name', 'Full name'], ['given-name', 'First name'], ['family-name', 'Last name'], ['organization', 'Organisation']])], { label: 'Name', placeholder: '', auto: 'name' },
     (n, a) => inputField('text', s(n.props, 'auto'))(n, a)),
@@ -94,6 +114,7 @@ const forms: ElementDef[] = [
     defaults: { submit: 'Send', ok: '', formName: '' }, styles: { base: { direction: 'column', gap: 16 } },
     render: (n, a, k) => `<form ${a.replace('class="', 'class="dsb-form ')} data-island-form="contact"${s(n.props, 'ok') ? ` data-ok-message="${t(n.props.ok)}"` : ''} novalidate>${k}<input type="hidden" name="contact[Form]" value="${t(n.props.formName || 'Website form')}"><div class="dsb-hp" aria-hidden="true"><label>Leave empty<input type="text" name="contact[website]" tabindex="-1" autocomplete="off"></label></div><div><button type="submit" class="button button--primary">${t(n.props.submit || 'Send')}</button></div></form>` },
   ...formFields,
+  ...moreFields,
 ];
 
 /* ---------- services bound to the booking settings ---------- */

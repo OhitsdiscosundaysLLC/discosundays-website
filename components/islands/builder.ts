@@ -93,5 +93,95 @@ export function bindBuilder(): () => void {
     if (!f.checkValidity()) { e.preventDefault(); e.stopImmediatePropagation(); const bad = Array.from(f.elements).filter((x) => !(x as HTMLInputElement).validity.valid) as HTMLElement[]; bad.forEach((x) => x.setAttribute('aria-invalid', 'true')); bad[0]?.focus(); f.reportValidity(); }
   }));
 
+  // ---- increment 3 ----
+  // Scroll-into-view effects (fade/slide groups, bars, rings, timelines, letters, typewriter, image reveal)
+  const ioEls = document.querySelectorAll<HTMLElement>('.dsb .dsb-io');
+  if (ioEls.length) {
+    if (reduced || !('IntersectionObserver' in window)) ioEls.forEach((el) => el.classList.add('is-in'));
+    else { const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -10% 0px' });
+      ioEls.forEach((el) => io.observe(el)); off.push(() => io.disconnect()); }
+  }
+  // Counting numbers
+  document.querySelectorAll<HTMLElement>('.dsb [data-dsb-count]').forEach((el) => {
+    const to = Number(el.dataset.dsbCount) || 0; if (reduced || !('IntersectionObserver' in window)) return;
+    el.textContent = '0';
+    const io = new IntersectionObserver((es) => { if (!es[0].isIntersecting) return; io.disconnect(); const t0 = performance.now();
+      const tick = (now: number) => { const k = Math.min(1, (now - t0) / 1600); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick); });
+    io.observe(el); off.push(() => io.disconnect());
+  });
+  // Countdowns
+  document.querySelectorAll<HTMLElement>('.dsb [data-dsb-countdown]').forEach((el) => {
+    const end = new Date(el.dataset.dsbCountdown || '').getTime(); if (!Number.isFinite(end)) return;
+    const set = (u: string, v: number) => { const b = el.querySelector(`[data-u="${u}"]`); if (b) b.textContent = String(v).padStart(2, '0'); };
+    const run = () => { const ms = end - Date.now();
+      if (ms <= 0) { const box = el.querySelector('.dsb-cd-u'); if (box) box.textContent = el.dataset.done || ''; clearInterval(timer); return; }
+      set('d', Math.floor(ms / 864e5)); set('h', Math.floor(ms / 36e5) % 24); set('m', Math.floor(ms / 6e4) % 60); set('s', Math.floor(ms / 1e3) % 60); };
+    const timer = setInterval(run, 1000); run(); off.push(() => clearInterval(timer));
+  });
+  // Copy and share
+  const say = (btn: HTMLElement, msg: string) => { const live = btn.parentElement?.querySelector('[aria-live]'); if (live) live.textContent = msg; const old = btn.textContent; btn.textContent = msg; setTimeout(() => { btn.textContent = old; }, 1600); };
+  document.querySelectorAll<HTMLButtonElement>('.dsb [data-dsb-copy]').forEach((b) => on(b, 'click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.dsbCopy || location.href); say(b, b.dataset.done || 'Copied'); } catch { say(b, 'Press Ctrl+C to copy'); } }));
+  document.querySelectorAll<HTMLButtonElement>('.dsb [data-dsb-share]').forEach((b) => on(b, 'click', async () => {
+    const data = { title: document.title, url: location.href };
+    if (navigator.share) { try { await navigator.share(data); } catch { /* cancelled */ } return; }
+    try { await navigator.clipboard.writeText(location.href); say(b, 'Link copied'); } catch { /* ignore */ } }));
+  document.querySelectorAll<HTMLElement>('.dsb [data-dsb-sharebar]').forEach((bar) => {
+    const u = encodeURIComponent(location.href), tt = encodeURIComponent(document.title);
+    bar.querySelectorAll<HTMLAnchorElement>('a[data-net]').forEach((a) => { const n = a.dataset.net;
+      a.href = n === 'x' ? `https://x.com/intent/post?url=${u}&text=${tt}` : n === 'fb' ? `https://www.facebook.com/sharer/sharer.php?u=${u}` : n === 'wa' ? `https://wa.me/?text=${tt}%20${u}` : `mailto:?subject=${tt}&body=${u}`; });
+  });
+  // Back to top
+  const tops = document.querySelectorAll<HTMLAnchorElement>('.dsb [data-dsb-totop]');
+  if (tops.length) { const upd = () => tops.forEach((a) => a.classList.toggle('is-on', scrollY > 600)); on(window, 'scroll', upd); upd();
+    tops.forEach((a) => on(a, 'click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); })); }
+  // Before / after slider
+  document.querySelectorAll<HTMLElement>('.dsb [data-dsb-ba]').forEach((w) => { const r = w.querySelector('input'); if (r) on(r, 'input', () => w.style.setProperty('--pos', `${r.value}%`)); });
+  // Slider form field value
+  document.querySelectorAll<HTMLInputElement>('.dsb input[data-dsb-range]').forEach((r) => on(r, 'input', () => { const o = r.nextElementSibling; if (o) o.textContent = (r.dataset.dsbRange || '') + r.value; }));
+  // Filterable gallery
+  document.querySelectorAll<HTMLElement>('.dsb [data-dsb-filter]').forEach((g) => {
+    const btns = Array.from(g.querySelectorAll<HTMLButtonElement>('.dsb-fg-b button'));
+    btns.forEach((b) => on(b, 'click', () => { const f = b.dataset.f || ''; btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      g.querySelectorAll<HTMLElement>('.dsb-fg-g figure').forEach((fig) => { fig.hidden = !!f && fig.dataset.tag !== f; }); }));
+  });
+  // Main image + thumbnails
+  document.querySelectorAll<HTMLElement>('.dsb [data-dsb-thumbs]').forEach((g) => {
+    const main = g.querySelector<HTMLImageElement>('.dsb-thumbs-main img'); const bs = Array.from(g.querySelectorAll<HTMLButtonElement>('.dsb-thumbs-row button'));
+    bs.forEach((b) => on(b, 'click', () => { if (main && b.dataset.src) { main.src = b.dataset.src; main.alt = b.dataset.alt || ''; } bs.forEach((x) => x.setAttribute('aria-current', String(x === b))); }));
+  });
+  // Video playlist: first click loads the player in the big box
+  document.querySelectorAll<HTMLElement>('.dsb [data-dsb-playlist]').forEach((pl) => {
+    const main = pl.querySelector<HTMLElement>('.dsb-vl-main'); if (!main) return;
+    pl.querySelectorAll<HTMLButtonElement>('[data-dsb-pl]').forEach((b) => on(b, 'click', () => {
+      const f = document.createElement('iframe'); f.src = b.dataset.dsbPl || ''; f.title = b.dataset.title || 'Video'; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      main.replaceChildren(f); main.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); }));
+  });
+  // Background video pause button
+  document.querySelectorAll<HTMLButtonElement>('.dsb [data-dsb-vpause]').forEach((b) => on(b, 'click', () => {
+    const v = b.parentElement?.querySelector('video'); if (!v) return; if (v.paused) { v.play(); b.textContent = '❚❚'; b.setAttribute('aria-label', 'Pause background video'); } else { v.pause(); b.textContent = '▶'; b.setAttribute('aria-label', 'Play background video'); } }));
+  // Parallax (images/groups move a little slower than the page)
+  const px = document.querySelectorAll<HTMLElement>('.dsb [data-dsb-parallax]');
+  if (px.length && !reduced) { const upd = () => px.forEach((el) => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; el.style.setProperty('--dsb-py', `${(-k * 40).toFixed(1)}px`); if (el.classList.contains('dsb-mo')) el.style.transform = `translateY(${(-k * 40).toFixed(1)}px)`; });
+    on(window, 'scroll', upd); upd(); }
+  // Magnetic buttons and tilting cards (pointer devices only)
+  if (!reduced && matchMedia('(hover:hover)').matches) {
+    document.querySelectorAll<HTMLElement>('.dsb [data-dsb-magnetic]').forEach((b) => { on(b, 'mousemove', (e) => { const r = b.getBoundingClientRect(); const me = e as MouseEvent; b.style.transform = `translate(${(me.clientX - r.left - r.width / 2) * 0.25}px,${(me.clientY - r.top - r.height / 2) * 0.35}px)`; }); on(b, 'mouseleave', () => { b.style.transform = ''; }); });
+    document.querySelectorAll<HTMLElement>('.dsb [data-dsb-tilt]').forEach((c) => { on(c, 'mousemove', (e) => { const r = c.getBoundingClientRect(); const me = e as MouseEvent; c.style.transform = `perspective(700px) rotateY(${((me.clientX - r.left) / r.width - 0.5) * 8}deg) rotateX(${(0.5 - (me.clientY - r.top) / r.height) * 8}deg)`; }); on(c, 'mouseleave', () => { c.style.transform = ''; }); });
+  }
+  // Language links: same page in the other language
+  document.querySelectorAll<HTMLAnchorElement>('.dsb a[data-dsb-lang]').forEach((a) => {
+    const path = location.pathname.replace(/^\/es(?=\/|$)/, '') || '/'; const es = location.pathname === '/es' || location.pathname.startsWith('/es/');
+    a.href = a.dataset.dsbLang === 'es' ? (path === '/' ? '/es' : `/es${path}`) : path; if ((a.dataset.dsbLang === 'es') === es) a.setAttribute('aria-current', 'true');
+  });
+  // Menus that link to #sections highlight the section in view
+  document.querySelectorAll<HTMLElement>('.dsb [data-dsb-spy]').forEach((nav) => {
+    const as = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')).filter((a) => a.getAttribute('href')!.length > 1); if (!as.length || !('IntersectionObserver' in window)) return;
+    const map = new Map<Element, HTMLAnchorElement>(); as.forEach((a) => { const t = document.getElementById(decodeURIComponent(a.getAttribute('href')!.slice(1))); if (t) map.set(t, a); });
+    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { as.forEach((x) => x.classList.remove('is-on')); map.get(en.target)?.classList.add('is-on'); } }), { rootMargin: '-45% 0px -50% 0px' });
+    map.forEach((_a, t) => io.observe(t)); off.push(() => io.disconnect());
+  });
+
   return () => off.forEach((u) => u());
 }

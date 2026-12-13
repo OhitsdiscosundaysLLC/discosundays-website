@@ -4,6 +4,7 @@
  */
 import { EL, ICON_OPTIONS, type Ctx, type ElementDef } from './elements';
 import { CSS2 } from './elements2';
+import { CSS3 } from './elements3';
 import { cleanStyles, esc, nodeCss, safeColor, safeEmbed, safeHref, safeMedia, sanitizeRich, TOKENS_CSS, type BNode, type Field, type StyleMap } from './schema';
 
 export const MAX_NODES = 1500, MAX_DEPTH = 12;
@@ -249,4 +250,4 @@ export const BASE_CSS_1 = `
 .dsb .dsb-social{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:1.2rem}.dsb .dsb-social a{display:inline-flex;align-items:center;gap:.6rem}
 .dsb .dsb-varsel{display:flex;flex-direction:column;gap:1rem}
 `.replace(/\n/g, '');
-export const BASE_CSS = BASE_CSS_1 + CSS2;
+export const BASE_CSS = BASE_CSS_1 + CSS2 + CSS3;
