@@ -132,6 +132,13 @@ export function bindBuilder(): () => void {
     bar.querySelectorAll<HTMLAnchorElement>('a[data-net]').forEach((a) => { const n = a.dataset.net;
       a.href = n === 'x' ? `https://x.com/intent/post?url=${u}&text=${tt}` : n === 'fb' ? `https://www.facebook.com/sharer/sharer.php?u=${u}` : n === 'wa' ? `https://wa.me/?text=${tt}%20${u}` : `mailto:?subject=${tt}&body=${u}`; });
   });
+  // Rotating words (one visible at a time)
+  document.querySelectorAll<HTMLElement>('.dsb [data-dsb-rotate]').forEach((w) => {
+    const ws = Array.from(w.children) as HTMLElement[]; if (ws.length < 2 || reduced) return;
+    const per = (parseFloat(getComputedStyle(w.parentElement!).getPropertyValue('--dsb-sp')) || 12) * 1000 / ws.length; let i = 0;
+    const timer = setInterval(() => { ws[i].classList.remove('on'); i = (i + 1) % ws.length; ws[i].classList.add('on'); }, Math.max(1200, per));
+    off.push(() => clearInterval(timer));
+  });
   // Back to top
   const tops = document.querySelectorAll<HTMLAnchorElement>('.dsb [data-dsb-totop]');
   if (tops.length) { const upd = () => tops.forEach((a) => a.classList.toggle('is-on', scrollY > 600)); on(window, 'scroll', upd); upd();

@@ -163,7 +163,7 @@ export const BASE_CSS_1 = `
 .dsb .dsb-lead{font-size:1.8rem;max-width:60rem}
 .dsb .dsb-cap{font-size:1.3rem;opacity:.7;margin-top:.6rem}
 .dsb .dsb-badge{display:inline-block;align-self:flex-start;padding:.3rem 1rem;border-radius:4rem;background:var(--ds-accent);color:#fff;font-size:1.2rem;letter-spacing:.06em}
-.dsb .dsb-quote{margin:0;padding-left:2rem;border-left:3px solid var(--ds-accent)}.dsb .dsb-quote blockquote{margin:0;font-size:2rem;line-height:1.5;font-style:italic}.dsb .dsb-quote figcaption{margin-top:1rem;opacity:.75}
+.dsb .dsb-quote{margin:0;padding-left:2rem;border-left:3px solid var(--ds-accent)}.dsb .dsb-quote blockquote{margin:0;padding:0;border:0;background:none;color:inherit;font-size:inherit;line-height:1.5;font-style:italic;text-align:inherit}.dsb .dsb-quote{font-size:2rem}.dsb .dsb-quote blockquote::before,.dsb .dsb-quote blockquote::after{display:none}.dsb .dsb-quote figcaption{margin-top:1rem;opacity:.75}
 .dsb .dsb-ul,.dsb .dsb-ol{margin:0;padding-left:2rem;line-height:1.8}
 .dsb .dsb-il{list-style:none;margin:0;padding:0;display:grid;gap:.8rem}.dsb .dsb-il li{display:flex;gap:1rem;align-items:flex-start}.dsb .dsb-il .dsb-ic{flex:none;margin-top:.3rem;color:var(--ds-accent)}
 .dsb .dsb-section[data-scheme=inverse] .dsb-il .dsb-ic,.dsb .dsb-section[data-scheme=accent] .dsb-il .dsb-ic{color:currentColor}
